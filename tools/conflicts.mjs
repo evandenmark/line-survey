@@ -44,6 +44,7 @@ export function conflictSet(set, conflicts, seed = 1) {
   return {
     kind: "labels",
     id: `${set.id}-conflicts`,
+    ...(set.listed === false ? { listed: false } : {}),
     title: `${set.title}: settle the differences`,
     labellers: set.labellers || null,
     instructions: [

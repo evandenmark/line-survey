@@ -7,9 +7,9 @@
 // The page is written to surveys/<label set>-conflicts.json; run `npm run deploy` to put it up.
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { compare, conflictSet } from "./conflicts.mjs";
-import { query, root, surveyId } from "./d1.mjs";
+import { query, root, surveyId, surveyFile } from "./d1.mjs";
 
 const id = surveyId(process.argv[2]);
 const who = (process.argv[3] || "").trim().toLowerCase().replace(/'/g, "");
@@ -17,7 +17,7 @@ const otherFile = process.argv[4];
 const remote = process.argv.includes("--remote");
 if (!who || !otherFile) throw new Error("usage: compare_labels.mjs <label set> <name> <other-labels.json> [--remote]");
 
-const set = JSON.parse(readFileSync(join(root, "surveys", `${id}.json`), "utf8"));
+const set = JSON.parse(readFileSync(surveyFile(id), "utf8"));
 const theirs = JSON.parse(readFileSync(otherFile, "utf8"));
 const rows = query(
   `SELECT item, question, value FROM labels WHERE label_set = '${id}' AND name_key = '${who}'
@@ -34,5 +34,7 @@ for (const q of set.questions) {
   console.log(`  ${q.key.padEnd(12)} ${s.agree} of ${s.n} agree (${(100 * s.observed).toFixed(0)}%), kappa ${s.kappa.toFixed(2)}`);
 }
 const page = conflictSet(set, conflicts, 20261208);
-writeFileSync(join(root, "surveys", `${page.id}.json`), JSON.stringify(page, null, 2) + "\n");
-console.log(`  ${conflicts.length} differences written to surveys/${page.id}.json`);
+// The page that settles differences sits beside the set it came from, so a private set's page is private too.
+const pageFile = join(dirname(surveyFile(id)), `${page.id}.json`);
+writeFileSync(pageFile, JSON.stringify(page, null, 2) + "\n");
+console.log(`  ${conflicts.length} differences written to ${pageFile}`);

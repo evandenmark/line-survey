@@ -1,6 +1,7 @@
 // Runs one SQL statement against the survey database, on this computer (default) or on Cloudflare (--remote).
 
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,6 +15,12 @@ export function query(sql, { remote = false } = {}) {
   );
   const parsed = JSON.parse(out.slice(out.indexOf("[")));
   return parsed[0].results;
+}
+
+// Where a survey or label set's file is: /surveys, or /surveys/private for the real ones.
+export function surveyFile(id) {
+  const priv = join(root, "surveys", "private", `${id}.json`);
+  return existsSync(priv) ? priv : join(root, "surveys", `${id}.json`);
 }
 
 export function surveyId(raw) {

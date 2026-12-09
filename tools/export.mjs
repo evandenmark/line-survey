@@ -8,11 +8,11 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { query, root, surveyId } from "./d1.mjs";
+import { query, root, surveyId, surveyFile } from "./d1.mjs";
 
 const id = surveyId(process.argv[2]);
 const remote = process.argv.includes("--remote");
-const survey = JSON.parse(readFileSync(join(root, "surveys", `${id}.json`), "utf8"));
+const survey = JSON.parse(readFileSync(surveyFile(id), "utf8"));
 
 const listeners = query(`SELECT name_key, name, slot, created_at FROM listeners WHERE survey = '${id}' ORDER BY slot`, { remote });
 const rows = query(

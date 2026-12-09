@@ -5,11 +5,11 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { query, root, surveyId } from "./d1.mjs";
+import { query, root, surveyId, surveyFile } from "./d1.mjs";
 
 const id = surveyId(process.argv[2]);
 const remote = process.argv.includes("--remote");
-const set = JSON.parse(readFileSync(join(root, "surveys", `${id}.json`), "utf8"));
+const set = JSON.parse(readFileSync(surveyFile(id), "utf8"));
 
 export function newestLabels(setId, { remote }) {
   return query(
