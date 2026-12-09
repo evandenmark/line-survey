@@ -3,7 +3,8 @@
 A small listening survey. A listener types a first name, hears short audio clips one at a time, and taps one
 answer per clip. They can stop and come back; the name finds their place.
 
-At the moment it holds only two test surveys with placeholder clips (two computer voices).
+At the moment it holds only test material: two test surveys with placeholder clips (two computer voices) and three
+test labelling pages with invented lines.
 
 ## How it fits together
 
@@ -16,6 +17,18 @@ At the moment it holds only two test surveys with placeholder clips (two compute
 
 The page asks the service for a listener's clips. The service gives each new name the lowest free numbered slot,
 and a slot fixes the clips and their order. The page is never told which version of a line a clip is.
+
+## Labelling pages
+
+`docs/label.html?s=<label set>` is for one person putting labels on lines: the exchange on screen, the labels as
+buttons, one tap saves and brings up the next. Labels can be changed at any time; every label given is kept, and the
+newest counts. A label set is a JSON file in `surveys/` with `"kind": "labels"`.
+
+```sh
+node tools/export_labels.mjs labels-test-type --remote                      # the newest labels, as CSV
+node tools/compare_labels.mjs <label set> <name> other-labels.json --remote # agreement with a second set of labels,
+                                                                            # and the page that settles the differences
+```
 
 ## Rules the page keeps
 
@@ -32,7 +45,7 @@ npm install
 npm run db:local     # create the local database
 npm run api          # the answer service on http://localhost:8787
 npm run site         # the page on http://localhost:8788  (open /?s=test1 or /?s=test2)
-npm test             # 16 checks of the service, with dummy listeners (test1 must be empty)
+npm test             # 25 checks of the service, with dummy names (the test data must be empty)
 npm run export test1 # write the answers to exports/ and check them against the survey's plan
 npm run reset-test   # delete the test surveys' listeners and answers
 ```

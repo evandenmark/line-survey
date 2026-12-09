@@ -1,0 +1,196 @@
+{
+  "kind": "labels",
+  "id": "labels-test-type",
+  "title": "Test labelling: type of line",
+  "labellers": null,
+  "instructions": [
+    "A test of the labelling page. The lines are invented, and the groups below are placeholders for the real ones.",
+    "For each exchange, say what kind of line the highlighted one is. One tap saves it and brings up the next. You can go back and change a label at any time."
+  ],
+  "questions": [
+    {
+      "key": "type",
+      "label": "What kind of line is the highlighted one?",
+      "options": [
+        {
+          "key": "quick",
+          "label": "Quick answer"
+        },
+        {
+          "key": "comeback",
+          "label": "Comeback or joke"
+        },
+        {
+          "key": "cutsin",
+          "label": "Cuts in"
+        },
+        {
+          "key": "weighty",
+          "label": "Takes a moment first"
+        },
+        {
+          "key": "subject",
+          "label": "Changes the subject"
+        },
+        {
+          "key": "none",
+          "label": "None of these"
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "j01",
+      "setup": "Placeholder exchange 1. Invented lines, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Ana",
+          "text": "The shed was locked when I left."
+        },
+        {
+          "speaker": "Ana",
+          "text": "Did you move the ladder?"
+        },
+        {
+          "speaker": "Ben",
+          "text": "No. Why would I move the ladder?",
+          "focus": true
+        }
+      ]
+    },
+    {
+      "id": "j02",
+      "setup": "Placeholder exchange 2. Invented lines, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Ben",
+          "text": "She's going to find out anyway."
+        },
+        {
+          "speaker": "Ben",
+          "text": "I think we should tell her tonight."
+        },
+        {
+          "speaker": "Ana",
+          "text": "Tonight? Absolutely not.",
+          "focus": true
+        }
+      ]
+    },
+    {
+      "id": "j03",
+      "setup": "Placeholder exchange 3. Invented lines, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Caro",
+          "text": "Sit down for a second."
+        },
+        {
+          "speaker": "Caro",
+          "text": "The results came back this morning."
+        },
+        {
+          "speaker": "Ana",
+          "text": "And?",
+          "focus": true
+        }
+      ]
+    },
+    {
+      "id": "j04",
+      "setup": "Placeholder exchange 4. Invented lines, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Ana",
+          "text": "I've had an idea about the hallway."
+        },
+        {
+          "speaker": "Ana",
+          "text": "So I was thinking we could repaint the whole"
+        },
+        {
+          "speaker": "Ben",
+          "text": "We are not repainting anything.",
+          "focus": true
+        }
+      ]
+    },
+    {
+      "id": "j05",
+      "setup": "Placeholder exchange 5. Invented lines, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Ben",
+          "text": "His coat is gone. So are the keys."
+        },
+        {
+          "speaker": "Ben",
+          "text": "He's not coming back, is he."
+        },
+        {
+          "speaker": "Caro",
+          "text": "No. I don't think he is.",
+          "focus": true
+        }
+      ]
+    },
+    {
+      "id": "j06",
+      "setup": "Placeholder exchange 6. Invented lines, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Ana",
+          "text": "I really thought the vote would go our way."
+        },
+        {
+          "speaker": "Caro",
+          "text": "Anyway. Who wants lunch?"
+        },
+        {
+          "speaker": "Ben",
+          "text": "I could eat.",
+          "focus": true
+        }
+      ]
+    },
+    {
+      "id": "j07",
+      "setup": "Placeholder exchange 7. Invented lines, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Ana",
+          "text": "Wait, read me the name on the side again."
+        },
+        {
+          "speaker": "Ana",
+          "text": "You named the boat after yourself?"
+        },
+        {
+          "speaker": "Ben",
+          "text": "After my grandfather. We share a name.",
+          "focus": true
+        }
+      ]
+    },
+    {
+      "id": "j08",
+      "setup": "Placeholder exchange 8. Invented lines, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Ana",
+          "text": "I waited at the station for two hours."
+        },
+        {
+          "speaker": "Ben",
+          "text": "I'm sorry. I should have called."
+        },
+        {
+          "speaker": "Ana",
+          "text": "Yes. You should have.",
+          "focus": true
+        }
+      ]
+    }
+  ]
+}

@@ -6,9 +6,15 @@
 //   POST /api/answer             {survey, name, pos, clip, answer, plays, ...}
 //   POST /api/undo               {survey, name}   -> takes back the answer just given
 //
+// Labelling (one person putting labels on lines, not a listening survey):
+//   GET  /api/labelsets          the label sets
+//   GET  /api/labelset?s=<id>    one label set's title, instructions and questions
+//   POST /api/label/enter        {set, name}      -> the items and the labels already given
+//   POST /api/label/save         {set, name, item, answers, note}
+//
 // A listener never learns which version of a line a clip is: that stays here and in the database.
 
-import { SURVEYS } from "./surveys.js";
+import { SURVEYS, LABEL_SETS } from "./surveys.js";
 
 const MAX_NAME = 40;
 
@@ -83,6 +89,34 @@ async function route(request, env) {
     if (path === "/api/enter") return enter(env, survey, name);
     if (path === "/api/answer") return answer(env, survey, name, body);
     return undo(env, survey, name);
+  }
+
+  if (request.method === "GET" && path === "/api/labelsets") {
+    return ok({ sets: Object.values(LABEL_SETS).map((s) => ({ id: s.id, title: s.title })) });
+  }
+
+  if (request.method === "GET" && path === "/api/labelset") {
+    const set = LABEL_SETS[url.searchParams.get("s")];
+    if (!set) return fail(404, "no_set", "That labelling page doesn't exist.");
+    return ok(describeSet(set));
+  }
+
+  if (request.method === "POST" && ["/api/label/enter", "/api/label/save"].includes(path)) {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return fail(400, "bad_request", "The request wasn't readable.");
+    }
+    const set = body && typeof body.set === "string" ? LABEL_SETS[body.set] : null;
+    if (!set) return fail(404, "no_set", "That labelling page doesn't exist.");
+    const name = tidyName(body.name);
+    if (!name) return fail(400, "bad_name", `Type a name of up to ${MAX_NAME} characters.`);
+    if (set.labellers && !set.labellers.includes(name.key)) {
+      return fail(403, "not_labeller", "This page is for the person doing the labelling.");
+    }
+    if (path === "/api/label/enter") return labelEnter(env, set, name);
+    return labelSave(env, set, name, body);
   }
 
   return fail(404, "not_found", "Not found.");
@@ -252,4 +286,63 @@ async function undo(env, survey, name) {
     .bind(new Date().toISOString(), last.id)
     .run();
   return ok({ ok: true, next: last.pos });
+}
+
+// ---------- labelling ----------
+
+function describeSet(set) {
+  return {
+    id: set.id,
+    title: set.title,
+    instructions: set.instructions || [],
+    questions: set.questions,
+    total: set.items.length,
+  };
+}
+
+// The newest label for every item and question this person has labelled.
+async function labelEnter(env, set, name) {
+  const rows = await env.DB.prepare(
+    `SELECT item, question, value, note FROM labels
+      WHERE label_set = ?1 AND name_key = ?2
+        AND id IN (SELECT MAX(id) FROM labels WHERE label_set = ?1 AND name_key = ?2 GROUP BY item, question)`,
+  )
+    .bind(set.id, name.key)
+    .all();
+  const labels = {};
+  const notes = {};
+  for (const r of rows.results) {
+    (labels[r.item] ||= {})[r.question] = r.value;
+    if (r.note) notes[r.item] = r.note;
+  }
+  return ok({ ...describeSet(set), name: name.shown, items: set.items, labels, notes });
+}
+
+// The choices for one question on one item. An item can carry its own choices (the conflict pages do).
+function choicesFor(set, item, question) {
+  return (item.options && item.options[question.key]) || question.options;
+}
+
+// One item is saved whole: an answer to every question, and the note if there is one.
+async function labelSave(env, set, name, body) {
+  const item = set.items.find((i) => i.id === body.item);
+  if (!item) return fail(400, "bad_request", "That item isn't on this page.");
+  const answers = body.answers && typeof body.answers === "object" ? body.answers : {};
+  for (const question of set.questions) {
+    const value = answers[question.key];
+    if (!choicesFor(set, item, question).some((o) => o.key === value)) {
+      return fail(400, "bad_request", "Choose one of the buttons for every question.");
+    }
+  }
+  const note = typeof body.note === "string" ? body.note.replace(/\s+/g, " ").trim().slice(0, 500) : "";
+  const now = new Date().toISOString();
+  const clientAt = typeof body.client_at === "string" ? body.client_at.slice(0, 40) : null;
+  const insert = env.DB.prepare(
+    `INSERT INTO labels (label_set, name_key, name, item, question, value, note, client_at, server_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
+  );
+  await env.DB.batch(
+    set.questions.map((q) => insert.bind(set.id, name.key, name.shown, item.id, q.key, answers[q.key], note || null, clientAt, now)),
+  );
+  return ok({ ok: true });
 }

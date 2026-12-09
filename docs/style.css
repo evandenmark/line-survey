@@ -233,3 +233,16 @@ kbd {
   .answers button { min-height: 52px; }
   .answers.many button { min-height: 48px; }
 }
+
+/* Labelling page */
+.qblock { display: flex; flex-direction: column; gap: 8px; }
+.answers.three { grid-template-columns: 1fr 1fr 1fr; }
+.answers.three button { min-height: 56px; font-size: 1rem; padding: 8px 6px; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nav button { min-height: 48px; }
+.nav button.next { min-width: 96px; font-weight: 600; }
+.note { display: flex; flex-direction: column; gap: 6px; }
+.note input { min-height: 48px; font-size: 1rem; }
+.line.context { opacity: 0.8; }
+
+[hidden] { display: none !important; }

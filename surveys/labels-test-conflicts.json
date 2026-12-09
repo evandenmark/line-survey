@@ -1,0 +1,125 @@
+{
+  "kind": "labels",
+  "id": "labels-test-conflicts",
+  "title": "Test labelling: settle the differences",
+  "labellers": null,
+  "instructions": [
+    "A test of the labelling page. Both sets of labels here are made up.",
+    "Two sets of labels disagreed on these lines. One set is yours; the other is a model's.",
+    "Each line shows both labels, in a mixed order and without saying whose is whose. Tap the one that fits, or Neither."
+  ],
+  "questions": [
+    {
+      "key": "settled",
+      "label": "Which label fits the highlighted line?",
+      "options": []
+    }
+  ],
+  "items": [
+    {
+      "id": "j02.type",
+      "setup": "Placeholder exchange 2. Invented lines, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Ben",
+          "text": "She's going to find out anyway."
+        },
+        {
+          "speaker": "Ben",
+          "text": "I think we should tell her tonight."
+        },
+        {
+          "speaker": "Ana",
+          "text": "Tonight? Absolutely not.",
+          "focus": true
+        }
+      ],
+      "options": {
+        "settled": [
+          {
+            "key": "comeback",
+            "label": "Comeback or joke"
+          },
+          {
+            "key": "quick",
+            "label": "Quick answer"
+          },
+          {
+            "key": "__neither",
+            "label": "Neither"
+          }
+        ]
+      }
+    },
+    {
+      "id": "j06.type",
+      "setup": "Placeholder exchange 6. Invented lines, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Ana",
+          "text": "I really thought the vote would go our way."
+        },
+        {
+          "speaker": "Caro",
+          "text": "Anyway. Who wants lunch?"
+        },
+        {
+          "speaker": "Ben",
+          "text": "I could eat.",
+          "focus": true
+        }
+      ],
+      "options": {
+        "settled": [
+          {
+            "key": "quick",
+            "label": "Quick answer"
+          },
+          {
+            "key": "subject",
+            "label": "Changes the subject"
+          },
+          {
+            "key": "__neither",
+            "label": "Neither"
+          }
+        ]
+      }
+    },
+    {
+      "id": "j08.type",
+      "setup": "Placeholder exchange 8. Invented lines, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Ana",
+          "text": "I waited at the station for two hours."
+        },
+        {
+          "speaker": "Ben",
+          "text": "I'm sorry. I should have called."
+        },
+        {
+          "speaker": "Ana",
+          "text": "Yes. You should have.",
+          "focus": true
+        }
+      ],
+      "options": {
+        "settled": [
+          {
+            "key": "comeback",
+            "label": "Comeback or joke"
+          },
+          {
+            "key": "weighty",
+            "label": "Takes a moment first"
+          },
+          {
+            "key": "__neither",
+            "label": "Neither"
+          }
+        ]
+      }
+    }
+  ]
+}

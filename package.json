@@ -6,10 +6,10 @@
     "placeholders": "node tools/make_placeholders.mjs",
     "db:local": "wrangler d1 migrations apply line-survey --local",
     "db:remote": "wrangler d1 migrations apply line-survey --remote",
-    "api": "wrangler dev --port 8787 --var ALLOW_LOCAL:1",
+    "api": "node tools/build_index.mjs && wrangler dev --port 8787 --var ALLOW_LOCAL:1",
     "site": "node tools/serve_site.mjs 8788",
-    "deploy": "wrangler deploy",
-    "test": "node tools/api_test.mjs",
+    "deploy": "node tools/build_index.mjs && wrangler deploy",
+    "test": "node tools/api_test.mjs && node tools/label_test.mjs",
     "export": "node tools/export.mjs",
     "reset-test": "node tools/reset_test.mjs"
   },
