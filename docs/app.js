@@ -183,7 +183,11 @@
     } else {
       show(
         el("h1", {}, `Hello, ${state.name}`),
-        el("div", { class: "instructions" }, (state.survey.instructions || []).map((text) => el("p", {}, text))),
+        el("div", { class: "instructions" }, (state.survey.instructions || []).map((text) => el("p", {}, text)),
+          state.survey.answers.some((a) => a.help)
+            ? [el("p", { class: "meanings-head" }, "What the answers mean:"),
+               el("dl", { class: "meanings" }, state.survey.answers.filter((a) => a.help).flatMap((a) => [el("dt", {}, a.label), el("dd", {}, a.help)]))]
+            : null),
         el("h2", {}, "How it works"),
         steps, tips, go,
       );
@@ -213,6 +217,29 @@
           el("span", { class: "said" }, line.text),
         );
       }));
+  }
+
+  // An answer with its explanation: a small button beside the answer shows what the answer means.
+  // It shows on hover and on keyboard focus, and a click keeps it open. It never answers, and it works
+  // while the answers are still locked, so a listener can read the meanings before the clip ends.
+  function option(a, answerButton) {
+    if (!a.help) return answerButton;
+    const tipId = `help-${a.key}`;
+    const tip = el("span", { class: "tip", role: "tooltip", id: tipId }, a.help);
+    const info = el("button", {
+      class: "info", type: "button", "aria-label": `What "${a.label}" means`, "aria-describedby": tipId, "aria-expanded": "false",
+      onclick: () => {
+        const open = !wrap.classList.contains("open");
+        for (const other of document.querySelectorAll(".opt.open")) {
+          other.classList.remove("open");
+          other.querySelector(".info").setAttribute("aria-expanded", "false");
+        }
+        wrap.classList.toggle("open", open);
+        info.setAttribute("aria-expanded", String(open));
+      },
+    }, "?");
+    const wrap = el("div", { class: "opt" }, answerButton, info, tip);
+    return wrap;
   }
 
   const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
@@ -250,6 +277,7 @@
     const answerButtons = state.survey.answers.map((a, i) =>
       el("button", { type: "button", "data-key": a.key, disabled: !clip.ended, "aria-describedby": "hint", onclick: () => answer(a.key) },
         el("span", {}, a.label), i < 9 ? el("kbd", { "aria-hidden": "true" }, String(i + 1)) : null));
+    const options = state.survey.answers.map((a, i) => option(a, answerButtons[i]));
     const undoButton = el("button", { class: "link", type: "button", disabled: !state.canUndo, onclick: () => undo() },
       "Undo my last answer");
     clip.ui = { playButton, playLabel, hint, answerButtons, undoButton };
@@ -277,7 +305,7 @@
       script(item.lines),
       playButton,
       el("p", { class: "question", id: "question" }, state.survey.question),
-      el("div", { class: "answers" + (answerButtons.length > 4 ? " many" : ""), role: "group", "aria-labelledby": "question" }, answerButtons),
+      el("div", { class: "answers" + (answerButtons.length > 4 ? " many" : ""), role: "group", "aria-labelledby": "question" }, options),
       hint,
       el("div", { class: "spacer" }),
       el("div", { class: "under" }, undoButton),
@@ -417,6 +445,13 @@
     if (!clip || !clip.ui) return;
     const tag = event.target && event.target.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (event.key === "Escape") {
+      for (const open of document.querySelectorAll(".opt.open")) {
+        open.classList.remove("open");
+        open.querySelector(".info").setAttribute("aria-expanded", "false");
+      }
+      return;
+    }
     if (event.code === "Space") {
       event.preventDefault();
       play();

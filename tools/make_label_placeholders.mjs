@@ -11,16 +11,16 @@ import { compare, conflictSet } from "./conflicts.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const write = (set) => writeFileSync(join(root, "surveys", `${set.id}.json`), JSON.stringify(set, null, 2) + "\n");
 
-// Invented exchanges. `before` is earlier context; the last line is the one being labelled.
+// Invented exchanges of four lines, as in the surveys: two of context (`before`), line A, and line B, the one labelled.
 const EXCHANGES = [
-  { before: ["Ana: The shed was locked when I left."], a: "Ana: Did you move the ladder?", b: "Ben: No. Why would I move the ladder?" },
-  { before: ["Ben: She's going to find out anyway."], a: "Ben: I think we should tell her tonight.", b: "Ana: Tonight? Absolutely not." },
-  { before: ["Caro: Sit down for a second."], a: "Caro: The results came back this morning.", b: "Ana: And?" },
-  { before: ["Ana: I've had an idea about the hallway."], a: "Ana: So I was thinking we could repaint the whole", b: "Ben: We are not repainting anything." },
-  { before: ["Ben: His coat is gone. So are the keys."], a: "Ben: He's not coming back, is he.", b: "Caro: No. I don't think he is." },
-  { before: ["Ana: I really thought the vote would go our way."], a: "Caro: Anyway. Who wants lunch?", b: "Ben: I could eat." },
-  { before: ["Ana: Wait, read me the name on the side again."], a: "Ana: You named the boat after yourself?", b: "Ben: After my grandfather. We share a name." },
-  { before: ["Ana: I waited at the station for two hours."], a: "Ben: I'm sorry. I should have called.", b: "Ana: Yes. You should have." },
+  { before: ["Ben: You're back early.", "Ana: The shed was locked when I left."], a: "Ana: Did you move the ladder?", b: "Ben: No. Why would I move the ladder?" },
+  { before: ["Ana: You've gone quiet.", "Ben: She's going to find out anyway."], a: "Ben: I think we should tell her tonight.", b: "Ana: Tonight? Absolutely not." },
+  { before: ["Ana: You wanted to see me?", "Caro: Sit down for a second."], a: "Caro: The results came back this morning.", b: "Ana: And?" },
+  { before: ["Ben: What are you measuring?", "Ana: I've had an idea about the hallway."], a: "Ana: So I was thinking we could repaint the whole", b: "Ben: We are not repainting anything." },
+  { before: ["Caro: Did you check upstairs?", "Ben: His coat is gone. So are the keys."], a: "Ben: He's not coming back, is he.", b: "Caro: No. I don't think he is." },
+  { before: ["Ben: Seven to two. That's that.", "Ana: I really thought the vote would go our way."], a: "Caro: Anyway. Who wants lunch?", b: "Ben: I could eat." },
+  { before: ["Ben: There she is. Fresh paint and everything.", "Ana: Wait, read me the name on the side again."], a: "Ana: You named the boat after yourself?", b: "Ben: After my grandfather. We share a name." },
+  { before: ["Ben: You're not answering my messages.", "Ana: I waited at the station for two hours."], a: "Ben: I'm sorry. I should have called.", b: "Ana: Yes. You should have." },
 ];
 const line = (text, focus) => {
   const [speaker, ...rest] = text.split(": ");

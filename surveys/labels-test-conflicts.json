@@ -21,6 +21,10 @@
       "setup": "Placeholder exchange 2. Invented lines, nothing from a show.",
       "lines": [
         {
+          "speaker": "Ana",
+          "text": "You've gone quiet."
+        },
+        {
           "speaker": "Ben",
           "text": "She's going to find out anyway."
         },
@@ -56,6 +60,10 @@
       "setup": "Placeholder exchange 6. Invented lines, nothing from a show.",
       "lines": [
         {
+          "speaker": "Ben",
+          "text": "Seven to two. That's that."
+        },
+        {
           "speaker": "Ana",
           "text": "I really thought the vote would go our way."
         },
@@ -90,6 +98,10 @@
       "id": "j08.type",
       "setup": "Placeholder exchange 8. Invented lines, nothing from a show.",
       "lines": [
+        {
+          "speaker": "Ben",
+          "text": "You're not answering my messages."
+        },
         {
           "speaker": "Ana",
           "text": "I waited at the station for two hours."

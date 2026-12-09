@@ -4,45 +4,52 @@
   "intro": "A test of the survey site. The clips are two computer voices reading placeholder lines.",
   "instructions": [
     "This is the second in a series of tests on audio delivery. (Draft wording, to be replaced.)",
-    "In this test we are trying to understand how a line should be said. You will listen to a few lines of a Whispers episode, with the script on screen. Your job is to judge the way the final line, the highlighted one, was said: does it fit the scene and the lines before it?"
+    "In this test we are trying to understand how a line should be said. You will listen to four lines of a Whispers episode, with the script on screen: two lines of context, then an exchange of two lines. Your job is to judge the way the final line, the highlighted one, was said: does it fit the scene and the lines before it?"
   ],
   "task": "Judge the way the highlighted line was said.",
   "question": "The way the highlighted line was said:",
   "answers": [
     {
       "key": "right",
-      "label": "About right"
+      "label": "About right",
+      "help": "The line is said the way this moment calls for."
     },
     {
       "key": "flat",
-      "label": "Too flat"
+      "label": "Too flat",
+      "help": "The right feeling, but not enough of it: underplayed, or read without much life."
     },
     {
       "key": "much",
-      "label": "Too much"
+      "label": "Too much",
+      "help": "The right feeling, but overdone: bigger or more intense than this moment calls for."
     },
     {
       "key": "emotion",
-      "label": "Wrong emotion"
+      "label": "Wrong emotion for the scene",
+      "help": "The feeling doesn't fit what is happening. For example, cheerful in a tense moment."
     },
     {
       "key": "emphasis",
-      "label": "Wrong word emphasised"
+      "label": "Wrong word emphasised",
+      "help": "The stress lands on a word that changes or muddles what the line means."
     },
     {
-      "key": "change",
-      "label": "Sudden change in the voice"
+      "key": "inconsistent",
+      "label": "Character is emotionally inconsistent",
+      "help": "The character's feeling doesn't follow from how they sounded on their own earlier line, and nothing in the script explains the change."
     },
     {
       "key": "glitch",
-      "label": "Glitch"
+      "label": "Glitch",
+      "help": "A technical fault: a garbled or cut-off word, a stray noise, a robotic sound."
     }
   ],
   "open": true,
   "slots": 3,
   "clips": {
-    "60e4810874": {
-      "file": "clips/60e4810874.mp3",
+    "8d35759386": {
+      "file": "clips/8d35759386.mp3",
       "line": "L1",
       "version": "gap_-0.30",
       "kind": "study",
@@ -50,16 +57,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 1. This is the first voice."
+          "text": "Placeholder exchange 1. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 1."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 1."
         }
       ]
     },
-    "7d5f218021": {
-      "file": "clips/7d5f218021.mp3",
+    "b3ea03b073": {
+      "file": "clips/b3ea03b073.mp3",
       "line": "L1",
       "version": "gap_0.30",
       "kind": "study",
@@ -67,16 +82,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 1. This is the first voice."
+          "text": "Placeholder exchange 1. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 1."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 1."
         }
       ]
     },
-    "cec953a737": {
-      "file": "clips/cec953a737.mp3",
+    "18da470d5d": {
+      "file": "clips/18da470d5d.mp3",
       "line": "L1",
       "version": "gap_1.20",
       "kind": "study",
@@ -84,16 +107,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 1. This is the first voice."
+          "text": "Placeholder exchange 1. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 1."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 1."
         }
       ]
     },
-    "86541c391f": {
-      "file": "clips/86541c391f.mp3",
+    "1716ba8c66": {
+      "file": "clips/1716ba8c66.mp3",
       "line": "L2",
       "version": "gap_-0.30",
       "kind": "study",
@@ -101,16 +132,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 2. This is the first voice."
+          "text": "Placeholder exchange 2. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 2."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 2."
         }
       ]
     },
-    "d43664be9e": {
-      "file": "clips/d43664be9e.mp3",
+    "495e466a9a": {
+      "file": "clips/495e466a9a.mp3",
       "line": "L2",
       "version": "gap_0.30",
       "kind": "study",
@@ -118,16 +157,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 2. This is the first voice."
+          "text": "Placeholder exchange 2. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 2."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 2."
         }
       ]
     },
-    "120d89ecad": {
-      "file": "clips/120d89ecad.mp3",
+    "113fbb814c": {
+      "file": "clips/113fbb814c.mp3",
       "line": "L2",
       "version": "gap_1.20",
       "kind": "study",
@@ -135,16 +182,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 2. This is the first voice."
+          "text": "Placeholder exchange 2. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 2."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 2."
         }
       ]
     },
-    "e42f5707f7": {
-      "file": "clips/e42f5707f7.mp3",
+    "16e3e5d1ea": {
+      "file": "clips/16e3e5d1ea.mp3",
       "line": "L3",
       "version": "gap_-0.30",
       "kind": "study",
@@ -152,16 +207,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 3. This is the first voice."
+          "text": "Placeholder exchange 3. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 3."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 3."
         }
       ]
     },
-    "f712886e9e": {
-      "file": "clips/f712886e9e.mp3",
+    "4868788b3f": {
+      "file": "clips/4868788b3f.mp3",
       "line": "L3",
       "version": "gap_0.30",
       "kind": "study",
@@ -169,16 +232,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 3. This is the first voice."
+          "text": "Placeholder exchange 3. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 3."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 3."
         }
       ]
     },
-    "c8dfaf7e89": {
-      "file": "clips/c8dfaf7e89.mp3",
+    "df1229af64": {
+      "file": "clips/df1229af64.mp3",
       "line": "L3",
       "version": "gap_1.20",
       "kind": "study",
@@ -186,16 +257,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 3. This is the first voice."
+          "text": "Placeholder exchange 3. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 3."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 3."
         }
       ]
     },
-    "0cd612add7": {
-      "file": "clips/0cd612add7.mp3",
+    "cf632ca064": {
+      "file": "clips/cf632ca064.mp3",
       "line": "L4",
       "version": "gap_-0.30",
       "kind": "study",
@@ -203,16 +282,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 4. This is the first voice."
+          "text": "Placeholder exchange 4. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 4."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 4."
         }
       ]
     },
-    "2202fcc702": {
-      "file": "clips/2202fcc702.mp3",
+    "63f715e126": {
+      "file": "clips/63f715e126.mp3",
       "line": "L4",
       "version": "gap_0.30",
       "kind": "study",
@@ -220,16 +307,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 4. This is the first voice."
+          "text": "Placeholder exchange 4. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 4."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 4."
         }
       ]
     },
-    "cbdf6e3633": {
-      "file": "clips/cbdf6e3633.mp3",
+    "5e647d3c28": {
+      "file": "clips/5e647d3c28.mp3",
       "line": "L4",
       "version": "gap_1.20",
       "kind": "study",
@@ -237,16 +332,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 4. This is the first voice."
+          "text": "Placeholder exchange 4. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 4."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 4."
         }
       ]
     },
-    "ccc897dec9": {
-      "file": "clips/ccc897dec9.mp3",
+    "d901aede50": {
+      "file": "clips/d901aede50.mp3",
       "line": "L5",
       "version": "gap_-0.30",
       "kind": "study",
@@ -254,16 +357,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 5. This is the first voice."
+          "text": "Placeholder exchange 5. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 5."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 5."
         }
       ]
     },
-    "9147dc2924": {
-      "file": "clips/9147dc2924.mp3",
+    "85e3a5da5a": {
+      "file": "clips/85e3a5da5a.mp3",
       "line": "L5",
       "version": "gap_0.30",
       "kind": "study",
@@ -271,16 +382,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 5. This is the first voice."
+          "text": "Placeholder exchange 5. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 5."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 5."
         }
       ]
     },
-    "e5a1798927": {
-      "file": "clips/e5a1798927.mp3",
+    "98cb4514c1": {
+      "file": "clips/98cb4514c1.mp3",
       "line": "L5",
       "version": "gap_1.20",
       "kind": "study",
@@ -288,16 +407,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 5. This is the first voice."
+          "text": "Placeholder exchange 5. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 5."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 5."
         }
       ]
     },
-    "db3274a146": {
-      "file": "clips/db3274a146.mp3",
+    "fc569364d7": {
+      "file": "clips/fc569364d7.mp3",
       "line": "L6",
       "version": "gap_-0.30",
       "kind": "study",
@@ -305,16 +432,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 6. This is the first voice."
+          "text": "Placeholder exchange 6. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 6."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 6."
         }
       ]
     },
-    "e70c4ba128": {
-      "file": "clips/e70c4ba128.mp3",
+    "2f99c08a63": {
+      "file": "clips/2f99c08a63.mp3",
       "line": "L6",
       "version": "gap_0.30",
       "kind": "study",
@@ -322,16 +457,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 6. This is the first voice."
+          "text": "Placeholder exchange 6. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 6."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 6."
         }
       ]
     },
-    "dff7c8c256": {
-      "file": "clips/dff7c8c256.mp3",
+    "8e0ef9ab9e": {
+      "file": "clips/8e0ef9ab9e.mp3",
       "line": "L6",
       "version": "gap_1.20",
       "kind": "study",
@@ -339,16 +482,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "Placeholder exchange 6. This is the first voice."
+          "text": "Placeholder exchange 6. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And this is the reply to exchange 6."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the reply in exchange 6."
         }
       ]
     },
-    "0277332615": {
-      "file": "clips/0277332615.mp3",
+    "1853203cfb": {
+      "file": "clips/1853203cfb.mp3",
       "line": "P1",
       "version": "gap_0.30",
       "kind": "practice",
@@ -356,16 +507,24 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "This is a practice clip. Here is the first voice."
+          "text": "This is a practice clip. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And here is the practice reply."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the practice reply."
         }
       ]
     },
-    "f0ed5d5a52": {
-      "file": "clips/f0ed5d5a52.mp3",
+    "4b7e4685fe": {
+      "file": "clips/4b7e4685fe.mp3",
       "line": "C1",
       "version": "gap_3.00",
       "kind": "catch",
@@ -373,45 +532,53 @@
       "lines": [
         {
           "speaker": "Voice one",
-          "text": "This clip has a very long wait. Here is the first voice."
+          "text": "This clip has a very long wait. First line of context."
         },
         {
           "speaker": "Voice two",
-          "text": "And here, after a long wait, is the reply."
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And here, after a long wait, is line B."
         }
       ]
     }
   },
   "assignments": {
     "1": [
-      "0277332615",
-      "db3274a146",
-      "120d89ecad",
-      "e42f5707f7",
-      "f0ed5d5a52",
-      "e5a1798927",
-      "7d5f218021",
-      "2202fcc702"
+      "1853203cfb",
+      "fc569364d7",
+      "113fbb814c",
+      "16e3e5d1ea",
+      "4b7e4685fe",
+      "98cb4514c1",
+      "b3ea03b073",
+      "63f715e126"
     ],
     "2": [
-      "0277332615",
-      "86541c391f",
-      "ccc897dec9",
-      "f712886e9e",
-      "f0ed5d5a52",
-      "e70c4ba128",
-      "cec953a737",
-      "cbdf6e3633"
+      "1853203cfb",
+      "1716ba8c66",
+      "d901aede50",
+      "4868788b3f",
+      "4b7e4685fe",
+      "2f99c08a63",
+      "18da470d5d",
+      "5e647d3c28"
     ],
     "3": [
-      "0277332615",
-      "60e4810874",
-      "9147dc2924",
-      "dff7c8c256",
-      "f0ed5d5a52",
-      "c8dfaf7e89",
-      "d43664be9e",
-      "0cd612add7"
+      "1853203cfb",
+      "8d35759386",
+      "85e3a5da5a",
+      "8e0ef9ab9e",
+      "4b7e4685fe",
+      "df1229af64",
+      "495e466a9a",
+      "cf632ca064"
     ]
   }
 }

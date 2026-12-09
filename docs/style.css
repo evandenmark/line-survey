@@ -251,3 +251,22 @@ kbd {
 main > .script.full { flex: none; overflow-y: visible; }
 .answers.dense { gap: 8px; }
 .answers.dense button { min-height: 46px; font-size: 0.95rem; }
+
+/* An answer with its explanation beside it */
+.opt { position: relative; display: flex; gap: 6px; align-items: stretch; }
+.opt > button:first-child { flex: 1 1 auto; min-width: 0; }
+.answers .opt button.info {
+  flex: none; width: 34px; min-height: 0; padding: 0; border-radius: 999px; align-self: center; height: 34px;
+  font-size: 0.95rem; font-weight: 700; color: var(--quiet);
+}
+.opt .tip {
+  display: none; position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; right: 0;
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--accent);
+  background: var(--card); color: inherit; font-size: 0.92rem; line-height: 1.35; text-align: left;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.opt .info:hover + .tip, .opt .info:focus-visible + .tip, .opt.open .tip { display: block; }
+.meanings-head { font-weight: 700; }
+.meanings { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+.meanings dt { font-weight: 600; }
+.meanings dd { margin: 0; color: var(--quiet); }

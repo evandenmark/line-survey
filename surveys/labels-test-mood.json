@@ -88,6 +88,10 @@
       "setup": "Placeholder exchange 1. Invented lines, nothing from a show.",
       "lines": [
         {
+          "speaker": "Ben",
+          "text": "You're back early."
+        },
+        {
           "speaker": "Ana",
           "text": "The shed was locked when I left."
         },
@@ -106,6 +110,10 @@
       "id": "j02",
       "setup": "Placeholder exchange 2. Invented lines, nothing from a show.",
       "lines": [
+        {
+          "speaker": "Ana",
+          "text": "You've gone quiet."
+        },
         {
           "speaker": "Ben",
           "text": "She's going to find out anyway."
@@ -126,6 +134,10 @@
       "setup": "Placeholder exchange 3. Invented lines, nothing from a show.",
       "lines": [
         {
+          "speaker": "Ana",
+          "text": "You wanted to see me?"
+        },
+        {
           "speaker": "Caro",
           "text": "Sit down for a second."
         },
@@ -144,6 +156,10 @@
       "id": "j04",
       "setup": "Placeholder exchange 4. Invented lines, nothing from a show.",
       "lines": [
+        {
+          "speaker": "Ben",
+          "text": "What are you measuring?"
+        },
         {
           "speaker": "Ana",
           "text": "I've had an idea about the hallway."
@@ -164,6 +180,10 @@
       "setup": "Placeholder exchange 5. Invented lines, nothing from a show.",
       "lines": [
         {
+          "speaker": "Caro",
+          "text": "Did you check upstairs?"
+        },
+        {
           "speaker": "Ben",
           "text": "His coat is gone. So are the keys."
         },
@@ -182,6 +202,10 @@
       "id": "j06",
       "setup": "Placeholder exchange 6. Invented lines, nothing from a show.",
       "lines": [
+        {
+          "speaker": "Ben",
+          "text": "Seven to two. That's that."
+        },
         {
           "speaker": "Ana",
           "text": "I really thought the vote would go our way."
