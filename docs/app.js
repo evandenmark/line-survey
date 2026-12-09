@@ -166,19 +166,28 @@
     if (done >= total) return showDone();
     const go = el("button", { class: "primary", type: "button", onclick: () => showClip(state.next) },
       done ? "Continue" : "Begin");
-    show(
-      el("h1", {}, done ? `Welcome back, ${state.name}` : `Hello, ${state.name}`),
-      done
-        ? el("p", {}, `${done} of ${total} answered. You'll carry on from where you stopped.`)
-        : el("p", {}, `${total} short clips. Each takes a few seconds.`),
-      el("ol", { class: "steps" },
-        el("li", {}, "Tap Play and listen to the end."),
-        el("li", {}, "Tap one answer. The next clip comes up."),
-        el("li", {}, "Stop whenever you like. Your place is kept."),
-      ),
-      el("p", { class: "quiet small" }, "Headphones are best. Go with your first reaction."),
-      go,
+    const steps = el("ol", { class: "steps" },
+      el("li", {}, "Tap Play and listen to the end."),
+      el("li", {}, "Tap one answer. The next clip comes up."),
+      el("li", {}, "Stop whenever you like. Your place is kept."),
     );
+    const tips = el("p", { class: "quiet small" }, `${total} short clips. Headphones are best. Go with your first reaction.`);
+    if (done) {
+      // Coming back: the place, and a one-line reminder of the task.
+      show(
+        el("h1", {}, `Welcome back, ${state.name}`),
+        el("p", {}, `${done} of ${total} answered. You'll carry on from where you stopped.`),
+        state.survey.task ? el("p", { class: "task" }, state.survey.task) : null,
+        steps, tips, go,
+      );
+    } else {
+      show(
+        el("h1", {}, `Hello, ${state.name}`),
+        el("div", { class: "instructions" }, (state.survey.instructions || []).map((text) => el("p", {}, text))),
+        el("h2", {}, "How it works"),
+        steps, tips, go,
+      );
+    }
     go.focus();
   }
 
@@ -191,6 +200,19 @@
       }, el("div", { style: `width:${total ? (100 * done) / total : 0}%` })),
       el("span", { class: "count" }, `${Math.min(done + 1, total)} of ${total}`),
     );
+  }
+
+  // The script of the clip. The last line is the one being judged: it is highlighted and labelled in words.
+  function script(lines) {
+    return el("div", { class: "script", role: "group", "aria-label": "Script of this clip" },
+      lines.map((line, i) => {
+        const judged = i === lines.length - 1;
+        return el("p", { class: judged ? "line judged" : "line" },
+          judged ? el("span", { class: "tag" }, "Judge this line") : null,
+          el("span", { class: "who" }, line.speaker + ": "),
+          el("span", { class: "said" }, line.text),
+        );
+      }));
   }
 
   const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
@@ -252,7 +274,7 @@
       progress(pos, state.items.length),
       item.practice ? el("span", { class: "badge" }, "Practice") : null,
       el("p", { class: "setup" }, item.setup),
-      el("p", { class: "speakers" }, "Speaking: " + item.speakers.join(", then ")),
+      script(item.lines),
       playButton,
       el("p", { class: "question", id: "question" }, state.survey.question),
       el("div", { class: "answers" + (answerButtons.length > 4 ? " many" : ""), role: "group", "aria-labelledby": "question" }, answerButtons),

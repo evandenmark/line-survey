@@ -1,8 +1,13 @@
 {
   "id": "test2",
   "title": "Test survey 2 (delivery)",
-  "intro": "This is a test of the survey site. The clips are two computer voices, not the show.",
-  "question": "The way the last line was said:",
+  "intro": "A test of the survey site. The clips are two computer voices reading placeholder lines.",
+  "instructions": [
+    "This is the second in a series of tests on audio delivery. (Draft wording, to be replaced.)",
+    "In this test we are trying to understand how a line should be said. You will listen to a few lines of a Whispers episode, with the script on screen. Your job is to judge the way the final line, the highlighted one, was said: does it fit the scene and the lines before it?"
+  ],
+  "task": "Judge the way the highlighted line was said.",
+  "question": "The way the highlighted line was said:",
   "answers": [
     {
       "key": "right",
@@ -42,9 +47,15 @@
       "version": "gap_-0.30",
       "kind": "study",
       "setup": "Placeholder exchange 1. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 1. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 1."
+        }
       ]
     },
     "7d5f218021": {
@@ -53,9 +64,15 @@
       "version": "gap_0.30",
       "kind": "study",
       "setup": "Placeholder exchange 1. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 1. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 1."
+        }
       ]
     },
     "cec953a737": {
@@ -64,9 +81,15 @@
       "version": "gap_1.20",
       "kind": "study",
       "setup": "Placeholder exchange 1. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 1. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 1."
+        }
       ]
     },
     "86541c391f": {
@@ -75,9 +98,15 @@
       "version": "gap_-0.30",
       "kind": "study",
       "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 2. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 2."
+        }
       ]
     },
     "d43664be9e": {
@@ -86,9 +115,15 @@
       "version": "gap_0.30",
       "kind": "study",
       "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 2. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 2."
+        }
       ]
     },
     "120d89ecad": {
@@ -97,9 +132,15 @@
       "version": "gap_1.20",
       "kind": "study",
       "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 2. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 2."
+        }
       ]
     },
     "e42f5707f7": {
@@ -108,9 +149,15 @@
       "version": "gap_-0.30",
       "kind": "study",
       "setup": "Placeholder exchange 3. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 3. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 3."
+        }
       ]
     },
     "f712886e9e": {
@@ -119,9 +166,15 @@
       "version": "gap_0.30",
       "kind": "study",
       "setup": "Placeholder exchange 3. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 3. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 3."
+        }
       ]
     },
     "c8dfaf7e89": {
@@ -130,9 +183,15 @@
       "version": "gap_1.20",
       "kind": "study",
       "setup": "Placeholder exchange 3. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 3. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 3."
+        }
       ]
     },
     "0cd612add7": {
@@ -141,9 +200,15 @@
       "version": "gap_-0.30",
       "kind": "study",
       "setup": "Placeholder exchange 4. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 4. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 4."
+        }
       ]
     },
     "2202fcc702": {
@@ -152,9 +217,15 @@
       "version": "gap_0.30",
       "kind": "study",
       "setup": "Placeholder exchange 4. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 4. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 4."
+        }
       ]
     },
     "cbdf6e3633": {
@@ -163,9 +234,15 @@
       "version": "gap_1.20",
       "kind": "study",
       "setup": "Placeholder exchange 4. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 4. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 4."
+        }
       ]
     },
     "ccc897dec9": {
@@ -174,9 +251,15 @@
       "version": "gap_-0.30",
       "kind": "study",
       "setup": "Placeholder exchange 5. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 5. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 5."
+        }
       ]
     },
     "9147dc2924": {
@@ -185,9 +268,15 @@
       "version": "gap_0.30",
       "kind": "study",
       "setup": "Placeholder exchange 5. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 5. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 5."
+        }
       ]
     },
     "e5a1798927": {
@@ -196,9 +285,15 @@
       "version": "gap_1.20",
       "kind": "study",
       "setup": "Placeholder exchange 5. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 5. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 5."
+        }
       ]
     },
     "db3274a146": {
@@ -207,9 +302,15 @@
       "version": "gap_-0.30",
       "kind": "study",
       "setup": "Placeholder exchange 6. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 6. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 6."
+        }
       ]
     },
     "e70c4ba128": {
@@ -218,9 +319,15 @@
       "version": "gap_0.30",
       "kind": "study",
       "setup": "Placeholder exchange 6. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 6. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 6."
+        }
       ]
     },
     "dff7c8c256": {
@@ -229,9 +336,15 @@
       "version": "gap_1.20",
       "kind": "study",
       "setup": "Placeholder exchange 6. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Placeholder exchange 6. This is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is the reply to exchange 6."
+        }
       ]
     },
     "0277332615": {
@@ -240,9 +353,15 @@
       "version": "gap_0.30",
       "kind": "practice",
       "setup": "Practice clip. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "This is a practice clip. Here is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And here is the practice reply."
+        }
       ]
     },
     "f0ed5d5a52": {
@@ -251,9 +370,15 @@
       "version": "gap_3.00",
       "kind": "catch",
       "setup": "Placeholder exchange 7. Two test voices, nothing from a show.",
-      "speakers": [
-        "Voice one",
-        "Voice two"
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "This clip has a very long wait. Here is the first voice."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And here, after a long wait, is the reply."
+        }
       ]
     }
   },

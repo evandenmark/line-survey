@@ -43,7 +43,7 @@ assert.equal(one.next, 0);
 assert.equal(one.total, 8);
 assert.equal(one.items.length, 8);
 for (const item of one.items) {
-  assert.deepEqual(Object.keys(item).sort(), ["clip", "file", "pos", "practice", "setup", "speakers"]);
+  assert.deepEqual(Object.keys(item).sort(), ["clip", "file", "lines", "pos", "practice", "setup"]);
 }
 assert.equal(one.items[0].practice, true);
 assert.equal(one.items.filter((i) => i.practice).length, 1);

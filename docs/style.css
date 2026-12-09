@@ -10,6 +10,7 @@
   --good: #1f7a4d;
   --bad: #b3261e;
   --locked: #ecebe6;
+  --mark: #e6ecfb;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -23,6 +24,7 @@
     --good: #6fd6a1;
     --bad: #ff8a80;
     --locked: #26262c;
+    --mark: #1d2540;
   }
 }
 
@@ -48,9 +50,13 @@ main {
   flex-direction: column;
   gap: 14px;
   padding: max(16px, env(safe-area-inset-top)) 18px 8px;
+  overflow-y: auto;
 }
 
 h1 { font-size: 1.35rem; line-height: 1.25; margin: 0; }
+h2 { font-size: 1rem; line-height: 1.25; margin: 4px 0 -6px; }
+.instructions { display: flex; flex-direction: column; gap: 10px; }
+.task { font-weight: 600; }
 p { margin: 0; }
 .quiet { color: var(--quiet); }
 .small { font-size: 0.88rem; }
@@ -145,8 +151,32 @@ ol.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column
   border: 1px solid var(--line);
   color: var(--quiet);
 }
-.setup { font-size: 1.05rem; }
-.speakers { color: var(--quiet); font-size: 0.95rem; }
+.setup { color: var(--quiet); font-size: 0.95rem; }
+/* The script gives way first when the screen is short: it scrolls inside itself, so Play and the answers stay put. */
+.script { flex: 0 1 auto; min-height: 5.5em; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.line { color: var(--quiet); padding: 2px 10px; }
+.line .who { font-weight: 600; }
+.line.judged {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.08rem;
+  background: var(--mark);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.line .tag {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+main > * { flex: none; }
+main > .script { flex: 0 1 auto; }
+main > .spacer { flex: 1 1 0; }
 
 button.play {
   min-height: 84px;

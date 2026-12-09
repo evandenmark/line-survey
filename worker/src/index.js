@@ -98,6 +98,8 @@ function describe(survey) {
     id: survey.id,
     title: survey.title,
     intro: survey.intro,
+    instructions: survey.instructions || [],
+    task: survey.task || "",
     question: survey.question,
     answers: survey.answers,
     total: survey.assignments["1"].length,
@@ -168,7 +170,7 @@ async function enter(env, survey, name) {
   const order = survey.assignments[String(listener.slot)];
   const items = order.map((id, pos) => {
     const clip = survey.clips[id];
-    return { pos, clip: id, file: clip.file, setup: clip.setup, speakers: clip.speakers, practice: clip.kind === "practice" };
+    return { pos, clip: id, file: clip.file, setup: clip.setup, lines: clip.lines, practice: clip.kind === "practice" };
   });
   const answered = await countedAnswers(env, survey, name);
   return ok({ ...describe(survey), name: listener.name, items, next: answered.length, total: items.length });

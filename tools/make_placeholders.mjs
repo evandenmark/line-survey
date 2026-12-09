@@ -7,7 +7,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -95,17 +95,23 @@ function shuffled(list, seed) {
 
 mkdirSync(clipsDir, { recursive: true });
 mkdirSync(surveysDir, { recursive: true });
-for (const f of readdirSync(clipsDir)) if (f.endsWith(".mp3")) rmSync(join(clipsDir, f));
 
 const clips = {};
-const speakers = ["Voice one", "Voice two"];
 
+// A clip that already exists is left alone, so rerunning this to change the surveys' text doesn't touch the audio.
 function addClip(item, version, kind) {
-  const a = speak(VOICE_A, item.a, `${item.line}-a`);
-  const b = speak(VOICE_B, item.b, `${item.line}-b`);
   const id = clipId(item.line, version.name);
-  mix(a, b, version.gap, id);
-  clips[id] = { file: `clips/${id}.mp3`, line: item.line, version: version.name, kind, setup: item.setup, speakers };
+  if (!existsSync(join(clipsDir, `${id}.mp3`))) {
+    const a = speak(VOICE_A, item.a, `${item.line}-a`);
+    const b = speak(VOICE_B, item.b, `${item.line}-b`);
+    mix(a, b, version.gap, id);
+  }
+  // The script as the listener sees it. The last line is the one being judged.
+  const lines = [
+    { speaker: "Voice one", text: item.a },
+    { speaker: "Voice two", text: item.b },
+  ];
+  clips[id] = { file: `clips/${id}.mp3`, line: item.line, version: version.name, kind, setup: item.setup, lines };
   return id;
 }
 
@@ -130,8 +136,14 @@ const base = { open: true, slots: SLOTS, clips, assignments };
 const test1 = {
   id: "test1",
   title: "Test survey 1 (timing)",
-  intro: "This is a test of the survey site. The clips are two computer voices, not the show.",
-  question: "The last line came in:",
+  intro: "A test of the survey site. The clips are two computer voices reading placeholder lines.",
+  instructions: [
+    "This is the first in a series of tests on audio delivery.",
+    "In this test we are trying to understand how quickly the next voice should come in. Sometimes a line should jump right on the one before it; sometimes there needs to be a beat. It often depends on the context of the scene and the style in which the lines are said. Are we having a heated argument? A thoughtful debate? A sad conversation?",
+    "You will listen to a few lines of a Whispers episode, with the script on screen. Your job is to judge whether the final line, the highlighted one, has too little, too much, or just the right amount of space after the line before it. Does it need to be snappier, or should there be a moment of silence to carry the emotional tone?",
+  ],
+  task: "Judge the highlighted line: did it come in too early, about right, or too late?",
+  question: "The highlighted line came in:",
   answers: [
     { key: "early", label: "Too early" },
     { key: "right", label: "About right" },
@@ -142,8 +154,13 @@ const test1 = {
 const test2 = {
   id: "test2",
   title: "Test survey 2 (delivery)",
-  intro: "This is a test of the survey site. The clips are two computer voices, not the show.",
-  question: "The way the last line was said:",
+  intro: "A test of the survey site. The clips are two computer voices reading placeholder lines.",
+  instructions: [
+    "This is the second in a series of tests on audio delivery. (Draft wording, to be replaced.)",
+    "In this test we are trying to understand how a line should be said. You will listen to a few lines of a Whispers episode, with the script on screen. Your job is to judge the way the final line, the highlighted one, was said: does it fit the scene and the lines before it?",
+  ],
+  task: "Judge the way the highlighted line was said.",
+  question: "The way the highlighted line was said:",
   answers: [
     { key: "right", label: "About right" },
     { key: "flat", label: "Too flat" },
