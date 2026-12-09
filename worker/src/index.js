@@ -204,7 +204,7 @@ async function enter(env, survey, name) {
   const order = survey.assignments[String(listener.slot)];
   const items = order.map((id, pos) => {
     const clip = survey.clips[id];
-    return { pos, clip: id, file: clip.file, setup: clip.setup, lines: clip.lines, practice: clip.kind === "practice" };
+    return { pos, clip: id, file: clip.file, setup: clip.setup, lines: clip.lines, opens: Boolean(clip.opens), practice: clip.kind === "practice" };
   });
   const answered = await countedAnswers(env, survey, name);
   return ok({ ...describe(survey), name: listener.name, items, next: answered.length, total: items.length });

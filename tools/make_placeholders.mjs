@@ -7,7 +7,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +37,13 @@ const LINES = [1, 2, 3, 4, 5, 6].map((n) => ({
   b: `And this is line B, the reply in exchange ${n}.`,
   setup: `Placeholder exchange ${n}. Two test voices, nothing from a show.`,
 }));
+// One exchange opens its scene: there is no context to play, so the screen says the scene starts here
+// and the set-up sentence carries what the listener needs to know.
+Object.assign(LINES[5], {
+  context: [],
+  opens: true,
+  setup: "Placeholder exchange 6. Written set-up: this is where the test scene begins, so there are no earlier lines to hear.",
+});
 const PRACTICE = {
   line: "P1",
   context: ["This is a practice clip. First line of context.", "Second line of context."],
@@ -69,8 +76,8 @@ function speak(voice, text, name) {
   return { path: out, seconds };
 }
 
-function clipId(line, version) {
-  return createHash("sha256").update(`${line}|${version}|placeholder, four lines`).digest("hex").slice(0, 10);
+function clipId(line, version, opens) {
+  return createHash("sha256").update(`${line}|${version}|placeholder, four lines${opens ? ", scene start" : ""}`).digest("hex").slice(0, 10);
 }
 
 // Mix the four lines. Each starts a fixed gap after the one before ends, except the last,
@@ -113,7 +120,7 @@ const clips = {};
 
 // A clip that already exists is left alone, so rerunning this to change the surveys' text doesn't touch the audio.
 function addClip(item, version, kind) {
-  const id = clipId(item.line, version.name);
+  const id = clipId(item.line, version.name, item.opens);
   const texts = [...item.context, item.a, item.b];
   if (!existsSync(join(clipsDir, `${id}.mp3`))) {
     const parts = texts.map((text, i) => speak(i % 2 ? VOICE_B : VOICE_A, text, `${item.line}-${i}`));
@@ -121,7 +128,7 @@ function addClip(item, version, kind) {
   }
   // The script as the listener sees it. The last line is the one being judged.
   const lines = texts.map((text, i) => ({ speaker: i % 2 ? "Voice two" : "Voice one", text }));
-  clips[id] = { file: `clips/${id}.mp3`, line: item.line, version: version.name, kind, setup: item.setup, lines };
+  clips[id] = { file: `clips/${id}.mp3`, line: item.line, version: version.name, kind, setup: item.setup, lines, ...(item.opens ? { opens: true } : {}) };
   return id;
 }
 
@@ -186,5 +193,9 @@ const test2 = {
 writeFileSync(join(surveysDir, "test1.json"), JSON.stringify(test1, null, 2) + "\n");
 writeFileSync(join(surveysDir, "test2.json"), JSON.stringify(test2, null, 2) + "\n");
 rmSync(work, { recursive: true, force: true });
+// Clips no survey uses any more are removed.
+for (const file of readdirSync(clipsDir)) {
+  if (file.endsWith(".mp3") && !clips[file.slice(0, -4)]) rmSync(join(clipsDir, file));
+}
 
 console.log(`${Object.keys(clips).length} clips in docs/clips, ${SLOTS} slots, ${assignments[1].length} clips per slot`);

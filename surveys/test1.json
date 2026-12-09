@@ -401,21 +401,13 @@
         }
       ]
     },
-    "fc569364d7": {
-      "file": "clips/fc569364d7.mp3",
+    "5fde5d8ef5": {
+      "file": "clips/5fde5d8ef5.mp3",
       "line": "L6",
       "version": "gap_-0.30",
       "kind": "study",
-      "setup": "Placeholder exchange 6. Two test voices, nothing from a show.",
+      "setup": "Placeholder exchange 6. Written set-up: this is where the test scene begins, so there are no earlier lines to hear.",
       "lines": [
-        {
-          "speaker": "Voice one",
-          "text": "Placeholder exchange 6. First line of context."
-        },
-        {
-          "speaker": "Voice two",
-          "text": "Second line of context."
-        },
         {
           "speaker": "Voice one",
           "text": "This is line A."
@@ -424,23 +416,16 @@
           "speaker": "Voice two",
           "text": "And this is line B, the reply in exchange 6."
         }
-      ]
+      ],
+      "opens": true
     },
-    "2f99c08a63": {
-      "file": "clips/2f99c08a63.mp3",
+    "ba03e81daa": {
+      "file": "clips/ba03e81daa.mp3",
       "line": "L6",
       "version": "gap_0.30",
       "kind": "study",
-      "setup": "Placeholder exchange 6. Two test voices, nothing from a show.",
+      "setup": "Placeholder exchange 6. Written set-up: this is where the test scene begins, so there are no earlier lines to hear.",
       "lines": [
-        {
-          "speaker": "Voice one",
-          "text": "Placeholder exchange 6. First line of context."
-        },
-        {
-          "speaker": "Voice two",
-          "text": "Second line of context."
-        },
         {
           "speaker": "Voice one",
           "text": "This is line A."
@@ -449,23 +434,16 @@
           "speaker": "Voice two",
           "text": "And this is line B, the reply in exchange 6."
         }
-      ]
+      ],
+      "opens": true
     },
-    "8e0ef9ab9e": {
-      "file": "clips/8e0ef9ab9e.mp3",
+    "531a231024": {
+      "file": "clips/531a231024.mp3",
       "line": "L6",
       "version": "gap_1.20",
       "kind": "study",
-      "setup": "Placeholder exchange 6. Two test voices, nothing from a show.",
+      "setup": "Placeholder exchange 6. Written set-up: this is where the test scene begins, so there are no earlier lines to hear.",
       "lines": [
-        {
-          "speaker": "Voice one",
-          "text": "Placeholder exchange 6. First line of context."
-        },
-        {
-          "speaker": "Voice two",
-          "text": "Second line of context."
-        },
         {
           "speaker": "Voice one",
           "text": "This is line A."
@@ -474,7 +452,8 @@
           "speaker": "Voice two",
           "text": "And this is line B, the reply in exchange 6."
         }
-      ]
+      ],
+      "opens": true
     },
     "1853203cfb": {
       "file": "clips/1853203cfb.mp3",
@@ -530,7 +509,7 @@
   "assignments": {
     "1": [
       "1853203cfb",
-      "fc569364d7",
+      "5fde5d8ef5",
       "113fbb814c",
       "16e3e5d1ea",
       "4b7e4685fe",
@@ -544,7 +523,7 @@
       "d901aede50",
       "4868788b3f",
       "4b7e4685fe",
-      "2f99c08a63",
+      "ba03e81daa",
       "18da470d5d",
       "5e647d3c28"
     ],
@@ -552,7 +531,7 @@
       "1853203cfb",
       "8d35759386",
       "85e3a5da5a",
-      "8e0ef9ab9e",
+      "531a231024",
       "4b7e4685fe",
       "df1229af64",
       "495e466a9a",

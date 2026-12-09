@@ -207,8 +207,9 @@
   }
 
   // The script of the clip. The last line is the one being judged: it is highlighted and labelled in words.
-  function script(lines) {
+  function script(lines, opens) {
     return el("div", { class: "script", role: "group", "aria-label": "Script of this clip" },
+      opens ? el("p", { class: "scene-start" }, "The scene starts here.") : null,
       lines.map((line, i) => {
         const judged = i === lines.length - 1;
         return el("p", { class: judged ? "line judged" : "line" },
@@ -302,7 +303,7 @@
       progress(pos, state.items.length),
       item.practice ? el("span", { class: "badge" }, "Practice") : null,
       el("p", { class: "setup" }, item.setup),
-      script(item.lines),
+      script(item.lines, item.opens),
       playButton,
       el("p", { class: "question", id: "question" }, state.survey.question),
       el("div", { class: "answers" + (answerButtons.length > 4 ? " many" : ""), role: "group", "aria-labelledby": "question" }, options),
