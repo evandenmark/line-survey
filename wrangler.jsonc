@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "line-survey",
+  "main": "worker/src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    // The only web page allowed to call this service.
+    "ALLOWED_ORIGINS": "https://evandenmark.github.io"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "line-survey",
+      "database_id": "159b42e8-f935-414e-b2e7-ea25d5877295",
+      "migrations_dir": "worker/migrations"
+    }
+  ]
+}

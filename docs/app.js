@@ -1,0 +1,419 @@
+// The survey page. One clip at a time: tap play, listen to the end, tap one answer.
+// A clip never starts by itself. The answer service decides which clips a listener hears.
+
+(() => {
+  "use strict";
+
+  const API = window.SURVEY_API;
+  const NAME_KEY = "line-survey:name";
+  const app = document.getElementById("app");
+  const statusLine = document.getElementById("status");
+
+  const state = {
+    surveyId: new URLSearchParams(location.search).get("s"),
+    survey: null,   // title, intro, question, answers, total
+    name: "",
+    items: [],      // this listener's clips, in order
+    next: 0,        // position of the next clip to answer
+    canUndo: false,
+    clip: null,     // what is on screen: { pos, audio, plays, ended, shownAt, endedAt, playing, saving }
+    preloaded: new Map(),
+  };
+
+  // ---------- small helpers ----------
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === false || v == null) continue;
+      if (k === "class") node.className = v;
+      else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+      else if (v === true) node.setAttribute(k, "");
+      else node.setAttribute(k, v);
+    }
+    for (const child of children.flat()) {
+      if (child == null || child === false) continue;
+      node.append(child.nodeType ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  function show(...nodes) {
+    app.replaceChildren(...nodes.flat().filter(Boolean));
+  }
+
+  function say(text, bad) {
+    statusLine.textContent = text || "";
+    statusLine.classList.toggle("bad", Boolean(bad));
+  }
+
+  async function call(path, body) {
+    let response;
+    try {
+      response = await fetch(API + path, body
+        ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }
+        : undefined);
+    } catch {
+      const err = new Error("Can't reach the survey. Check your connection and try again.");
+      err.code = "offline";
+      throw err;
+    }
+    let data = null;
+    try {
+      data = await response.json();
+    } catch { /* handled below */ }
+    if (!response.ok || !data) {
+      const err = new Error((data && data.message) || "Something went wrong. Please try again.");
+      err.code = (data && data.error) || "server";
+      err.data = data;
+      throw err;
+    }
+    return data;
+  }
+
+  function remembered() {
+    try { return localStorage.getItem(NAME_KEY) || ""; } catch { return ""; }
+  }
+  function remember(name) {
+    try { localStorage.setItem(NAME_KEY, name); } catch { /* private browsing: the name is typed again next time */ }
+  }
+
+  function clipUrl(item) {
+    return new URL(item.file, document.baseURI).href;
+  }
+
+  // ---------- screens ----------
+
+  async function start() {
+    try {
+      if (!state.surveyId) {
+        const { surveys } = await call("/api/surveys");
+        if (surveys.length === 1) {
+          state.surveyId = surveys[0].id;
+        } else {
+          return showSurveyList(surveys);
+        }
+      }
+      state.survey = await call(`/api/survey?s=${encodeURIComponent(state.surveyId)}`);
+      showEntry();
+    } catch (err) {
+      show(
+        el("h1", {}, "Listening survey"),
+        el("p", {}, err.code === "no_survey" ? "That survey isn't open. Check the link you were sent." : err.message),
+        el("button", { class: "primary", type: "button", onclick: () => location.reload() }, "Try again"),
+      );
+    }
+  }
+
+  function showSurveyList(surveys) {
+    document.title = "Listening survey";
+    show(
+      el("h1", {}, "Listening survey"),
+      surveys.length
+        ? el("p", {}, "Choose a survey.")
+        : el("p", {}, "No survey is open at the moment."),
+      el("ul", { class: "plain" }, surveys.map((s) => el("li", {}, el("a", { href: `?s=${encodeURIComponent(s.id)}` }, s.title)))),
+    );
+  }
+
+  function showEntry(message) {
+    document.title = state.survey.title;
+    const input = el("input", {
+      type: "text", id: "name", name: "name", autocomplete: "given-name", autocapitalize: "words",
+      maxlength: "40", required: true, value: remembered(),
+    });
+    const button = el("button", { class: "primary", type: "submit" }, "Start");
+    const form = el("form", {
+      onsubmit: async (event) => {
+        event.preventDefault();
+        const name = input.value.trim();
+        if (!name) return;
+        button.disabled = true;
+        say("Finding your place…");
+        try {
+          await enter(name);
+        } catch (err) {
+          button.disabled = false;
+          say(err.message, true);
+        }
+      },
+    },
+      el("label", { for: "name" }, "Your first name"),
+      input,
+      el("p", { class: "quiet small" }, "Use the same name every time. It is how the survey finds where you left off."),
+      button,
+    );
+    show(el("h1", {}, state.survey.title), el("p", {}, state.survey.intro), form);
+    say(message || "");
+    input.focus();
+  }
+
+  async function enter(name) {
+    const data = await call("/api/enter", { survey: state.surveyId, name });
+    state.survey = data;
+    state.name = data.name;
+    state.items = data.items;
+    state.next = data.next;
+    state.canUndo = false;
+    remember(data.name);
+    say("");
+    showWelcome();
+  }
+
+  function showWelcome() {
+    const total = state.items.length;
+    const done = state.next;
+    if (done >= total) return showDone();
+    const go = el("button", { class: "primary", type: "button", onclick: () => showClip(state.next) },
+      done ? "Continue" : "Begin");
+    show(
+      el("h1", {}, done ? `Welcome back, ${state.name}` : `Hello, ${state.name}`),
+      done
+        ? el("p", {}, `${done} of ${total} answered. You'll carry on from where you stopped.`)
+        : el("p", {}, `${total} short clips. Each takes a few seconds.`),
+      el("ol", { class: "steps" },
+        el("li", {}, "Tap Play and listen to the end."),
+        el("li", {}, "Tap one answer. The next clip comes up."),
+        el("li", {}, "Stop whenever you like. Your place is kept."),
+      ),
+      el("p", { class: "quiet small" }, "Headphones are best. Go with your first reaction."),
+      go,
+    );
+    go.focus();
+  }
+
+  function progress(done, total) {
+    return el("div", { class: "progress" },
+      el("div", {
+        class: "bar", role: "progressbar", "aria-label": "Progress",
+        "aria-valuemin": "0", "aria-valuemax": String(total), "aria-valuenow": String(done),
+        "aria-valuetext": `${done} of ${total} answered`,
+      }, el("div", { style: `width:${total ? (100 * done) / total : 0}%` })),
+      el("span", { class: "count" }, `${Math.min(done + 1, total)} of ${total}`),
+    );
+  }
+
+  const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
+
+  function audioFor(item) {
+    let audio = state.preloaded.get(item.clip);
+    if (!audio) {
+      audio = new Audio();
+      audio.preload = "auto";
+      audio.src = clipUrl(item);
+      state.preloaded.set(item.clip, audio);
+    }
+    return audio;
+  }
+
+  function showClip(pos, afterUndo) {
+    const item = state.items[pos];
+    if (!item) return showDone();
+    stopAudio();
+    const audio = audioFor(item);
+    const upcoming = state.items[pos + 1];
+    if (upcoming) audioFor(upcoming).load();
+
+    const clip = {
+      pos, item, audio, plays: 0, ended: Boolean(afterUndo), playing: false, saving: false,
+      shownAt: performance.now(), endedAt: afterUndo ? performance.now() : null,
+    };
+    state.clip = clip;
+
+    const playLabel = el("span", {}, "Play");
+    const playButton = el("button", { class: "play", type: "button", onclick: () => play() });
+    playButton.innerHTML = PLAY_ICON;
+    playButton.append(playLabel);
+    const hint = el("p", { class: "hint", id: "hint" });
+    const answerButtons = state.survey.answers.map((a, i) =>
+      el("button", { type: "button", "data-key": a.key, disabled: !clip.ended, "aria-describedby": "hint", onclick: () => answer(a.key) },
+        el("span", {}, a.label), i < 9 ? el("kbd", { "aria-hidden": "true" }, String(i + 1)) : null));
+    const undoButton = el("button", { class: "link", type: "button", disabled: !state.canUndo, onclick: () => undo() },
+      "Undo my last answer");
+    clip.ui = { playButton, playLabel, hint, answerButtons, undoButton };
+
+    audio.onended = () => {
+      if (state.clip !== clip) return;
+      clip.playing = false;
+      if (!clip.ended) {
+        clip.ended = true;
+        clip.endedAt = performance.now();
+      }
+      paint();
+    };
+    audio.onerror = () => {
+      if (state.clip !== clip) return;
+      clip.playing = false;
+      paint();
+      say("This clip didn't load. Tap Play to try again.", true);
+    };
+
+    show(
+      progress(pos, state.items.length),
+      item.practice ? el("span", { class: "badge" }, "Practice") : null,
+      el("p", { class: "setup" }, item.setup),
+      el("p", { class: "speakers" }, "Speaking: " + item.speakers.join(", then ")),
+      playButton,
+      el("p", { class: "question", id: "question" }, state.survey.question),
+      el("div", { class: "answers" + (answerButtons.length > 4 ? " many" : ""), role: "group", "aria-labelledby": "question" }, answerButtons),
+      hint,
+      el("div", { class: "spacer" }),
+      el("div", { class: "under" }, undoButton),
+    );
+    paint();
+    playButton.focus({ preventScroll: true });
+  }
+
+  // Bring the buttons into line with where the clip is.
+  function paint() {
+    const clip = state.clip;
+    if (!clip || !clip.ui) return;
+    const { playButton, playLabel, hint, answerButtons, undoButton } = clip.ui;
+    // While it plays the button stays focusable but does nothing, so the keyboard focus isn't lost.
+    playButton.disabled = clip.saving;
+    playButton.setAttribute("aria-disabled", String(clip.playing || clip.saving));
+    playButton.classList.toggle("playing", clip.playing);
+    playButton.classList.toggle("again", !clip.playing && clip.ended);
+    playLabel.textContent = clip.playing ? "Playing…" : clip.ended ? "Play again" : "Play";
+    for (const b of answerButtons) b.disabled = !clip.ended || clip.saving;
+    hint.textContent = clip.saving ? "Saving…"
+      : clip.ended ? ""
+      : clip.playing ? "The answers unlock when the clip finishes."
+      : "Tap Play. The answers unlock when the clip finishes.";
+    undoButton.disabled = !state.canUndo || clip.saving || clip.playing;
+  }
+
+  function stopAudio() {
+    const clip = state.clip;
+    if (clip && clip.audio) {
+      clip.audio.onended = null;
+      clip.audio.onerror = null;
+      clip.audio.pause();
+    }
+  }
+
+  async function play() {
+    const clip = state.clip;
+    if (!clip || clip.playing || clip.saving) return;
+    say("");
+    clip.playing = true;
+    paint();
+    try {
+      if (clip.audio.error) clip.audio.load();
+      try { clip.audio.currentTime = 0; } catch { /* not loaded yet: it starts from the beginning anyway */ }
+      await clip.audio.play();
+      clip.plays += 1;
+    } catch {
+      if (state.clip !== clip) return;
+      clip.playing = false;
+      paint();
+      say("This clip didn't play. Tap Play to try again.", true);
+    }
+  }
+
+  async function answer(key) {
+    const clip = state.clip;
+    if (!clip || !clip.ended || clip.saving) return;
+    clip.saving = true;
+    clip.audio.pause();
+    clip.playing = false;
+    const chosen = clip.ui.answerButtons.find((b) => b.dataset.key === key);
+    chosen.classList.add("chosen");
+    paint();
+    say("");
+    const now = performance.now();
+    try {
+      const result = await call("/api/answer", {
+        survey: state.surveyId,
+        name: state.name,
+        pos: clip.pos,
+        clip: clip.item.clip,
+        answer: key,
+        plays: clip.plays,
+        ms_shown: Math.round(now - clip.shownAt),
+        ms_after_end: clip.endedAt == null ? null : Math.round(now - clip.endedAt),
+        client_at: new Date().toISOString(),
+      });
+      state.next = result.next;
+      state.canUndo = Boolean(result.can_undo);
+      if (state.next >= state.items.length) showDone();
+      else showClip(state.next);
+    } catch (err) {
+      if (err.code === "out_of_order" || err.code === "not_entered") return resync(err.message);
+      clip.saving = false;
+      chosen.classList.remove("chosen");
+      paint();
+      say(`${err.message} Your answer isn't saved yet: tap it again.`, true);
+    }
+  }
+
+  async function undo() {
+    const clip = state.clip;
+    if (!state.canUndo || (clip && (clip.saving || clip.playing))) return;
+    if (clip) { clip.saving = true; paint(); }
+    try {
+      const result = await call("/api/undo", { survey: state.surveyId, name: state.name });
+      state.next = result.next;
+      state.canUndo = false;
+      showClip(state.next, true);
+      say("Answer taken back. Choose again.");
+    } catch (err) {
+      state.canUndo = false;
+      if (clip) { clip.saving = false; paint(); }
+      if (!state.clip || !state.clip.ui) showDone();
+      say(err.message, true);
+    }
+  }
+
+  // The survey was carried on somewhere else (another tab or device): pick up from where the service says.
+  async function resync(message) {
+    try {
+      await enter(state.name);
+      say(message || "");
+    } catch (err) {
+      showEntry(err.message);
+    }
+  }
+
+  function showDone() {
+    stopAudio();
+    state.clip = null;
+    const total = state.items.length;
+    const undoButton = el("button", { class: "link", type: "button", onclick: () => undo() }, "Undo my last answer");
+    show(
+      progress(total, total),
+      el("h1", {}, `Thank you, ${state.name}`),
+      el("p", {}, `All ${total} clips answered. Your answers are saved, and you can close this page.`),
+      state.canUndo ? el("div", { class: "under" }, undoButton) : null,
+    );
+  }
+
+  // Space plays. The number keys answer.
+  document.addEventListener("keydown", (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+    const clip = state.clip;
+    if (!clip || !clip.ui) return;
+    const tag = event.target && event.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (event.code === "Space") {
+      event.preventDefault();
+      play();
+      return;
+    }
+    if (/^[1-9]$/.test(event.key)) {
+      const button = clip.ui.answerButtons[Number(event.key) - 1];
+      if (button && !button.disabled) {
+        event.preventDefault();
+        answer(button.dataset.key);
+      }
+    }
+  });
+
+  // A focused button would otherwise also be pressed when the space bar comes up.
+  document.addEventListener("keyup", (event) => {
+    const tag = event.target && event.target.tagName;
+    if (event.code === "Space" && state.clip && state.clip.ui && tag !== "INPUT" && tag !== "TEXTAREA") event.preventDefault();
+  });
+
+  start();
+})();

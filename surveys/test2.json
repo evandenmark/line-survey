@@ -1,0 +1,292 @@
+{
+  "id": "test2",
+  "title": "Test survey 2 (delivery)",
+  "intro": "This is a test of the survey site. The clips are two computer voices, not the show.",
+  "question": "The way the last line was said:",
+  "answers": [
+    {
+      "key": "right",
+      "label": "About right"
+    },
+    {
+      "key": "flat",
+      "label": "Too flat"
+    },
+    {
+      "key": "much",
+      "label": "Too much"
+    },
+    {
+      "key": "emotion",
+      "label": "Wrong emotion"
+    },
+    {
+      "key": "emphasis",
+      "label": "Wrong word emphasised"
+    },
+    {
+      "key": "change",
+      "label": "Sudden change in the voice"
+    },
+    {
+      "key": "glitch",
+      "label": "Glitch"
+    }
+  ],
+  "open": true,
+  "slots": 3,
+  "clips": {
+    "60e4810874": {
+      "file": "clips/60e4810874.mp3",
+      "line": "L1",
+      "version": "gap_-0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 1. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "7d5f218021": {
+      "file": "clips/7d5f218021.mp3",
+      "line": "L1",
+      "version": "gap_0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 1. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "cec953a737": {
+      "file": "clips/cec953a737.mp3",
+      "line": "L1",
+      "version": "gap_1.20",
+      "kind": "study",
+      "setup": "Placeholder exchange 1. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "86541c391f": {
+      "file": "clips/86541c391f.mp3",
+      "line": "L2",
+      "version": "gap_-0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "d43664be9e": {
+      "file": "clips/d43664be9e.mp3",
+      "line": "L2",
+      "version": "gap_0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "120d89ecad": {
+      "file": "clips/120d89ecad.mp3",
+      "line": "L2",
+      "version": "gap_1.20",
+      "kind": "study",
+      "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "e42f5707f7": {
+      "file": "clips/e42f5707f7.mp3",
+      "line": "L3",
+      "version": "gap_-0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 3. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "f712886e9e": {
+      "file": "clips/f712886e9e.mp3",
+      "line": "L3",
+      "version": "gap_0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 3. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "c8dfaf7e89": {
+      "file": "clips/c8dfaf7e89.mp3",
+      "line": "L3",
+      "version": "gap_1.20",
+      "kind": "study",
+      "setup": "Placeholder exchange 3. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "0cd612add7": {
+      "file": "clips/0cd612add7.mp3",
+      "line": "L4",
+      "version": "gap_-0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 4. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "2202fcc702": {
+      "file": "clips/2202fcc702.mp3",
+      "line": "L4",
+      "version": "gap_0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 4. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "cbdf6e3633": {
+      "file": "clips/cbdf6e3633.mp3",
+      "line": "L4",
+      "version": "gap_1.20",
+      "kind": "study",
+      "setup": "Placeholder exchange 4. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "ccc897dec9": {
+      "file": "clips/ccc897dec9.mp3",
+      "line": "L5",
+      "version": "gap_-0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 5. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "9147dc2924": {
+      "file": "clips/9147dc2924.mp3",
+      "line": "L5",
+      "version": "gap_0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 5. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "e5a1798927": {
+      "file": "clips/e5a1798927.mp3",
+      "line": "L5",
+      "version": "gap_1.20",
+      "kind": "study",
+      "setup": "Placeholder exchange 5. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "db3274a146": {
+      "file": "clips/db3274a146.mp3",
+      "line": "L6",
+      "version": "gap_-0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 6. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "e70c4ba128": {
+      "file": "clips/e70c4ba128.mp3",
+      "line": "L6",
+      "version": "gap_0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 6. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "dff7c8c256": {
+      "file": "clips/dff7c8c256.mp3",
+      "line": "L6",
+      "version": "gap_1.20",
+      "kind": "study",
+      "setup": "Placeholder exchange 6. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "0277332615": {
+      "file": "clips/0277332615.mp3",
+      "line": "P1",
+      "version": "gap_0.30",
+      "kind": "practice",
+      "setup": "Practice clip. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    },
+    "f0ed5d5a52": {
+      "file": "clips/f0ed5d5a52.mp3",
+      "line": "C1",
+      "version": "gap_3.00",
+      "kind": "catch",
+      "setup": "Placeholder exchange 7. Two test voices, nothing from a show.",
+      "speakers": [
+        "Voice one",
+        "Voice two"
+      ]
+    }
+  },
+  "assignments": {
+    "1": [
+      "0277332615",
+      "db3274a146",
+      "120d89ecad",
+      "e42f5707f7",
+      "f0ed5d5a52",
+      "e5a1798927",
+      "7d5f218021",
+      "2202fcc702"
+    ],
+    "2": [
+      "0277332615",
+      "86541c391f",
+      "ccc897dec9",
+      "f712886e9e",
+      "f0ed5d5a52",
+      "e70c4ba128",
+      "cec953a737",
+      "cbdf6e3633"
+    ],
+    "3": [
+      "0277332615",
+      "60e4810874",
+      "9147dc2924",
+      "dff7c8c256",
+      "f0ed5d5a52",
+      "c8dfaf7e89",
+      "d43664be9e",
+      "0cd612add7"
+    ]
+  }
+}

@@ -1,0 +1,253 @@
+// The answer service: gives each listener their clips, in their order, and stores their answers.
+//
+//   GET  /api/surveys            the open surveys
+//   GET  /api/survey?s=<id>      one survey's title, question and answer buttons
+//   POST /api/enter              {survey, name}   -> the listener's clips and where they left off
+//   POST /api/answer             {survey, name, pos, clip, answer, plays, ...}
+//   POST /api/undo               {survey, name}   -> takes back the answer just given
+//
+// A listener never learns which version of a line a clip is: that stays here and in the database.
+
+import { SURVEYS } from "./surveys.js";
+
+const MAX_NAME = 40;
+
+export default {
+  async fetch(request, env) {
+    const cors = corsHeaders(request, env);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    try {
+      const { status, body } = await route(request, env);
+      return reply(body, status, cors);
+    } catch (err) {
+      console.error("unhandled", err && err.stack ? err.stack : String(err));
+      return reply({ error: "server", message: "Something went wrong saving that. Please try again." }, 500, cors);
+    }
+  },
+};
+
+function reply(body, status, cors) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...cors },
+  });
+}
+
+function corsHeaders(request, env) {
+  const origin = request.headers.get("Origin");
+  if (!origin) return {};
+  const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  if (!allowed.includes(origin) && !(env.ALLOW_LOCAL === "1" && local)) return {};
+  return {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-headers": "content-type",
+    "access-control-max-age": "86400",
+    vary: "Origin",
+  };
+}
+
+const ok = (body) => ({ status: 200, body });
+const fail = (status, error, message, extra = {}) => ({ status, body: { error, message, ...extra } });
+
+async function route(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+
+  if (request.method === "GET" && path === "/") return ok({ service: "line-survey" });
+
+  if (request.method === "GET" && path === "/api/surveys") {
+    const open = Object.values(SURVEYS).filter((s) => s.open).map((s) => ({ id: s.id, title: s.title }));
+    return ok({ surveys: open });
+  }
+
+  if (request.method === "GET" && path === "/api/survey") {
+    const survey = openSurvey(url.searchParams.get("s"));
+    if (!survey) return fail(404, "no_survey", "That survey isn't open.");
+    return ok(describe(survey));
+  }
+
+  if (request.method === "POST" && ["/api/enter", "/api/answer", "/api/undo"].includes(path)) {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return fail(400, "bad_request", "The request wasn't readable.");
+    }
+    if (!body || typeof body !== "object") return fail(400, "bad_request", "The request wasn't readable.");
+    const survey = openSurvey(body.survey);
+    if (!survey) return fail(404, "no_survey", "That survey isn't open.");
+    const name = tidyName(body.name);
+    if (!name) return fail(400, "bad_name", `Type a name of up to ${MAX_NAME} characters.`);
+    if (path === "/api/enter") return enter(env, survey, name);
+    if (path === "/api/answer") return answer(env, survey, name, body);
+    return undo(env, survey, name);
+  }
+
+  return fail(404, "not_found", "Not found.");
+}
+
+function openSurvey(id) {
+  const survey = typeof id === "string" ? SURVEYS[id] : null;
+  return survey && survey.open ? survey : null;
+}
+
+function describe(survey) {
+  return {
+    id: survey.id,
+    title: survey.title,
+    intro: survey.intro,
+    question: survey.question,
+    answers: survey.answers,
+    total: survey.assignments["1"].length,
+  };
+}
+
+// "  Evan   D " and "evan d" are the same listener.
+function tidyName(raw) {
+  if (typeof raw !== "string") return null;
+  const shown = raw.normalize("NFKC").replace(/\s+/g, " ").trim();
+  if (!shown || shown.length > MAX_NAME) return null;
+  return { shown, key: shown.toLowerCase() };
+}
+
+async function findListener(env, survey, name) {
+  return env.DB.prepare("SELECT name, slot FROM listeners WHERE survey = ?1 AND name_key = ?2")
+    .bind(survey.id, name.key)
+    .first();
+}
+
+// A new name takes the lowest free slot. Two people arriving at once can pick the same slot;
+// the database refuses the second, and we pick again.
+async function claimSlot(env, survey, name) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const existing = await findListener(env, survey, name);
+    if (existing) return existing;
+    const taken = await env.DB.prepare("SELECT slot FROM listeners WHERE survey = ?1").bind(survey.id).all();
+    const used = new Set(taken.results.map((r) => r.slot));
+    let slot = 0;
+    for (let s = 1; s <= survey.slots; s++) {
+      if (!used.has(s)) {
+        slot = s;
+        break;
+      }
+    }
+    if (!slot) return null;
+    try {
+      await env.DB.prepare("INSERT INTO listeners (survey, name_key, name, slot, created_at) VALUES (?1, ?2, ?3, ?4, ?5)")
+        .bind(survey.id, name.key, name.shown, slot, new Date().toISOString())
+        .run();
+      return { name: name.shown, slot };
+    } catch (err) {
+      if (!/UNIQUE|constraint/i.test(String(err && err.message))) throw err;
+    }
+  }
+  throw new Error("could not claim a slot after 4 tries");
+}
+
+// Answers that count, in order. Because answers are given in order, these are positions 0..n-1.
+async function countedAnswers(env, survey, name) {
+  const rows = await env.DB.prepare(
+    "SELECT pos FROM answers WHERE survey = ?1 AND name_key = ?2 AND undone = 0 ORDER BY pos",
+  )
+    .bind(survey.id, name.key)
+    .all();
+  return rows.results.map((r) => r.pos);
+}
+
+async function enter(env, survey, name) {
+  const listener = await claimSlot(env, survey, name);
+  if (!listener) {
+    return fail(
+      409,
+      "full",
+      "All places in this survey are taken. If you started on another device, type your name exactly as you did there.",
+    );
+  }
+  const order = survey.assignments[String(listener.slot)];
+  const items = order.map((id, pos) => {
+    const clip = survey.clips[id];
+    return { pos, clip: id, file: clip.file, setup: clip.setup, speakers: clip.speakers, practice: clip.kind === "practice" };
+  });
+  const answered = await countedAnswers(env, survey, name);
+  return ok({ ...describe(survey), name: listener.name, items, next: answered.length, total: items.length });
+}
+
+function smallInt(value, max) {
+  return Number.isInteger(value) && value >= 0 && value <= max ? value : null;
+}
+
+async function answer(env, survey, name, body) {
+  const listener = await findListener(env, survey, name);
+  if (!listener) return fail(409, "not_entered", "Enter your name first.");
+  const order = survey.assignments[String(listener.slot)];
+  const answered = await countedAnswers(env, survey, name);
+  const next = answered.length;
+  const pos = smallInt(body.pos, order.length - 1);
+  if (pos === null) return fail(400, "bad_request", "That clip isn't in this survey.");
+  // The same answer sent twice (a retry after a dropped connection) is saved once.
+  if (pos < next) return ok({ ok: true, duplicate: true, next, total: order.length, can_undo: false });
+  if (pos > next) return fail(409, "out_of_order", "This survey moved on in another window.", { next });
+  if (body.clip !== order[pos]) return fail(409, "out_of_order", "This survey moved on in another window.", { next });
+  if (!survey.answers.some((a) => a.key === body.answer)) return fail(400, "bad_request", "That isn't one of the answers.");
+
+  const undoneBefore = await env.DB.prepare(
+    "SELECT 1 AS x FROM answers WHERE survey = ?1 AND name_key = ?2 AND undone = 1 AND pos >= ?3 LIMIT 1",
+  )
+    .bind(survey.id, name.key, pos)
+    .first();
+  const plays = smallInt(body.plays, 99);
+  // A clip must be played before it is answered, unless this is the second go after an undo.
+  if (plays === null || (plays === 0 && !undoneBefore)) return fail(400, "not_played", "Play the clip before answering.");
+
+  const clip = survey.clips[order[pos]];
+  try {
+    await env.DB.prepare(
+      `INSERT INTO answers (survey, name_key, slot, pos, clip, line, version, kind, answer, plays,
+                            ms_shown, ms_after_end, client_at, server_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)`,
+    )
+      .bind(
+        survey.id,
+        name.key,
+        listener.slot,
+        pos,
+        order[pos],
+        clip.line,
+        clip.version,
+        clip.kind,
+        body.answer,
+        plays,
+        smallInt(body.ms_shown, 86_400_000),
+        smallInt(body.ms_after_end, 86_400_000),
+        typeof body.client_at === "string" ? body.client_at.slice(0, 40) : null,
+        new Date().toISOString(),
+      )
+      .run();
+  } catch (err) {
+    if (!/UNIQUE|constraint/i.test(String(err && err.message))) throw err;
+    return ok({ ok: true, duplicate: true, next: next + 1, total: order.length, can_undo: false });
+  }
+  return ok({ ok: true, next: next + 1, total: order.length, can_undo: !undoneBefore });
+}
+
+// Undo is for a mis-tap: it takes back only the answer just given, and only once per clip.
+async function undo(env, survey, name) {
+  const last = await env.DB.prepare(
+    "SELECT id, pos FROM answers WHERE survey = ?1 AND name_key = ?2 AND undone = 0 ORDER BY pos DESC LIMIT 1",
+  )
+    .bind(survey.id, name.key)
+    .first();
+  if (!last) return fail(409, "nothing_to_undo", "There is no answer to take back.");
+  const used = await env.DB.prepare(
+    "SELECT 1 AS x FROM answers WHERE survey = ?1 AND name_key = ?2 AND undone = 1 AND pos >= ?3 LIMIT 1",
+  )
+    .bind(survey.id, name.key, last.pos)
+    .first();
+  if (used) return fail(409, "undo_used", "Only the answer you just gave can be taken back, and only once.");
+  await env.DB.prepare("UPDATE answers SET undone = 1, undone_at = ?1 WHERE id = ?2")
+    .bind(new Date().toISOString(), last.id)
+    .run();
+  return ok({ ok: true, next: last.pos });
+}

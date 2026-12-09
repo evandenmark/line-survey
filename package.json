@@ -1,0 +1,19 @@
+{
+  "name": "line-survey",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "placeholders": "node tools/make_placeholders.mjs",
+    "db:local": "wrangler d1 migrations apply line-survey --local",
+    "db:remote": "wrangler d1 migrations apply line-survey --remote",
+    "api": "wrangler dev --port 8787 --var ALLOW_LOCAL:1",
+    "site": "node tools/serve_site.mjs 8788",
+    "deploy": "wrangler deploy",
+    "test": "node tools/api_test.mjs",
+    "export": "node tools/export.mjs",
+    "reset-test": "node tools/reset_test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  }
+}
