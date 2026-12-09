@@ -33,7 +33,7 @@
       else if (v === true) node.setAttribute(k, "");
       else node.setAttribute(k, v);
     }
-    for (const child of children.flat()) {
+    for (const child of children.flat(Infinity)) {
       if (child == null || child === false) continue;
       node.append(child.nodeType ? child : document.createTextNode(String(child)));
     }
