@@ -270,3 +270,11 @@ main > .script.full { flex: none; overflow-y: visible; }
 .meanings { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
 .meanings dt { font-weight: 600; }
 .meanings dd { margin: 0; color: var(--quiet); }
+
+/* Laptops, where the surveys are taken: a wider column, and the script is always shown whole,
+   so the line being judged is never scrolled out of sight. The page scrolls if it has to. */
+@media (min-width: 700px) {
+  main { max-width: 720px; }
+  main > .script { flex: none; overflow-y: visible; }
+  .answers.many button { min-height: 52px; }
+}
