@@ -5,7 +5,7 @@
   "instructions": [
     "This is the first in a series of tests on audio delivery.",
     "In this test we are trying to understand how quickly the next voice should come in. Sometimes a line should jump right on the one before it; sometimes there needs to be a beat. It often depends on the context of the scene and the style in which the lines are said. Are we having a heated argument? A thoughtful debate? A sad conversation?",
-    "You will listen to a few lines of a Whispers episode, with the script on screen. Your job is to judge whether the final line, the highlighted one, has too little, too much, or just the right amount of space after the line before it. Does it need to be snappier, or should there be a moment of silence to carry the emotional tone?"
+    "You will listen to a few lines of a Whispers episode, with the script on screen. Your job is to judge whether the final line, the highlighted one, came in too early, about right, or too late after the line before it. Does it need to be snappier, or should there be a moment of silence to carry the emotional tone?"
   ],
   "task": "Judge the highlighted line: did it come in too early, about right, or too late?",
   "question": "The highlighted line came in:",

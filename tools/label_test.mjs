@@ -65,12 +65,12 @@ r = await enter("labels-test-type", "Dummy Two");
 assert.deepEqual(r.data.labels, {});
 done("a second name has its own labels");
 
-r = await save("labels-test-mood", "j01", { tension: "high" });
+r = await save("labels-test-mood", "j01", { kind: "argument" });
 assert.equal(r.status, 400);
-r = await save("labels-test-mood", "j01", { tension: "high", lightness: "serious" });
+r = await save("labels-test-mood", "j01", { kind: "argument", strength: "strong" });
 assert.equal(r.status, 200, JSON.stringify(r.data));
 r = await enter("labels-test-mood");
-assert.deepEqual(r.data.labels.j01, { tension: "high", lightness: "serious" });
+assert.deepEqual(r.data.labels.j01, { kind: "argument", strength: "strong" });
 done("a mood label needs both answers, and both are saved together");
 
 r = await enter("labels-test-conflicts");
