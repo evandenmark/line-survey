@@ -24,6 +24,15 @@ and a slot fixes the clips and their order. The page is never told which version
 buttons, one tap saves and brings up the next. Labels can be changed at any time; every label given is kept, and the
 newest counts. A label set is a JSON file in `surveys/` with `"kind": "labels"`.
 
+- **Keys.** The number row chooses an option of the first unanswered question (the key is shown on each button);
+  the last choice saves in the background and brings up the next item. Backspace takes back the last choice; the
+  arrow keys move back and forward.
+- **Real sets are private.** A set in `surveys/private/` is deployed with the service but is not in this repository,
+  and `"listed": false` keeps it out of the list of sets, so only someone with its link can open it. The tools find
+  a set in either folder.
+- **Per item.** `scene` (a heading), `setup` (a few sentences shown above the script), `opens` (the scene starts
+  with the first line shown) and `only` (the question keys this item asks, when it does not ask them all).
+
 ```sh
 node tools/export_labels.mjs labels-test-type --remote                      # the newest labels, as CSV
 node tools/compare_labels.mjs <label set> <name> other-labels.json --remote # agreement with a second set of labels,
