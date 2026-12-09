@@ -246,3 +246,8 @@ kbd {
 .line.context { opacity: 0.8; }
 
 [hidden] { display: none !important; }
+
+/* On the labelling page the exchange is what is being read, so it is never squeezed. */
+main > .script.full { flex: none; overflow-y: visible; }
+.answers.dense { gap: 8px; }
+.answers.dense button { min-height: 46px; font-size: 0.95rem; }

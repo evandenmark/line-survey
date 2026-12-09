@@ -153,7 +153,7 @@
   // The lines of the exchange. The line being labelled is highlighted and says so in words.
   function script(lines) {
     const focus = lines.some((l) => l.focus) ? (l) => l.focus : (l, i) => i === lines.length - 1;
-    return el("div", { class: "script", role: "group", "aria-label": "The exchange" },
+    return el("div", { class: "script full", role: "group", "aria-label": "The exchange" },
       lines.map((line, i) => el("p", { class: focus(line, i) ? "line judged" : "line context" },
         focus(line, i) ? el("span", { class: "tag" }, "Label this line") : null,
         el("span", { class: "who" }, line.speaker + ": "),
@@ -162,7 +162,10 @@
   }
 
   function gridClass(options) {
-    if (options.length === 3 && options.every((o) => o.label.length <= 10)) return "answers three";
+    const short = options.every((o) => o.label.length <= 10);
+    if (options.length === 3 && short) return "answers three";
+    // A long list of one-word labels goes three across, so the exchange stays on screen with it.
+    if (options.length > 8 && short) return "answers three dense";
     return options.length > 4 ? "answers many" : "answers";
   }
 

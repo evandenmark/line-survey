@@ -6,7 +6,7 @@
   "instructions": [
     "A test of the labelling page. The lines are invented.",
     "For each exchange, label the mood of the scene at the moment of the highlighted line: what kind of moment it is, and how strong. Pick the kind that fits best; if two fit, pick the stronger and say so in a note. The item is saved when both are answered.",
-    "The list of kinds is a draft for you to edit."
+    "The kinds, which are a draft for you to edit: Banter is joking around. Bickering is a playful or petty argument. Argument is a real one. Urgent is under pressure. Uneasy is suspense, something is wrong. Sad covers hurt. Warm is tender or sincere. Excited covers celebrating. Thoughtful is calmly working something out. Plain is plain business, passing information."
   ],
   "questions": [
     {
@@ -15,7 +15,7 @@
       "options": [
         {
           "key": "banter",
-          "label": "Banter, joking"
+          "label": "Banter"
         },
         {
           "key": "bicker",
@@ -23,15 +23,15 @@
         },
         {
           "key": "argument",
-          "label": "Real argument"
+          "label": "Argument"
         },
         {
           "key": "urgent",
-          "label": "Urgent, under pressure"
+          "label": "Urgent"
         },
         {
           "key": "uneasy",
-          "label": "Uneasy, suspense"
+          "label": "Uneasy"
         },
         {
           "key": "awkward",
@@ -39,19 +39,19 @@
         },
         {
           "key": "sad",
-          "label": "Sad, hurt"
+          "label": "Sad"
         },
         {
           "key": "warm",
-          "label": "Warm, tender"
+          "label": "Warm"
         },
         {
           "key": "excited",
-          "label": "Excited, celebrating"
+          "label": "Excited"
         },
         {
           "key": "thoughtful",
-          "label": "Thoughtful, working it out"
+          "label": "Thoughtful"
         },
         {
           "key": "flirt",
@@ -59,7 +59,7 @@
         },
         {
           "key": "plain",
-          "label": "Plain business"
+          "label": "Plain"
         }
       ]
     },
