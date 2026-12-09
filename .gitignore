@@ -3,3 +3,5 @@ node_modules/
 .dev.vars
 exports/
 .DS_Store
+surveys/private/
+worker/src/surveys.js

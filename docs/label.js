@@ -17,7 +17,10 @@
     labels: {},     // item id -> { question key -> value }, as saved
     notes: {},      // item id -> note, as saved
     screen: null,   // the item on screen: { index, choose, next, back }
+    queue: [],      // labels given but not yet confirmed saved, oldest first
+    sending: false,
   };
+  const KEYS = "1234567890-=";
 
   // ---------- small helpers ----------
 
@@ -57,12 +60,37 @@
     return data;
   }
 
+  // Sends the waiting labels one at a time, oldest first. A failure is retried, with a growing wait.
+  async function send() {
+    if (state.sending) return;
+    state.sending = true;
+    let wait = 1000;
+    while (state.queue.length) {
+      try {
+        await call("/api/label/save", state.queue[0]);
+        state.queue.shift();
+        wait = 1000;
+        say(state.queue.length > 3 ? `Saving ${state.queue.length} labels…` : "");
+      } catch (err) {
+        say(`${state.queue.length} label${state.queue.length === 1 ? " is" : "s are"} not saved yet. Trying again. Keep this page open. (${err.message})`, true);
+        await new Promise((r) => setTimeout(r, wait));
+        wait = Math.min(wait * 2, 15000);
+      }
+    }
+    state.sending = false;
+  }
+  window.addEventListener("beforeunload", (event) => {
+    if (state.queue.length) { event.preventDefault(); event.returnValue = ""; }
+  });
+
   function remembered() { try { return localStorage.getItem(NAME_KEY) || ""; } catch { return ""; } }
   function remember(name) { try { localStorage.setItem(NAME_KEY, name); } catch { /* typed again next time */ } }
 
   const choicesFor = (item, question) => (item.options && item.options[question.key]) || question.options;
+  // An item can ask only some of the set's questions.
+  const asked = (item) => state.set.questions.filter((q) => !Array.isArray(item.only) || item.only.includes(q.key));
   const complete = (item, answers) =>
-    Boolean(answers) && state.set.questions.every((q) => choicesFor(item, q).some((o) => o.key === answers[q.key]));
+    Boolean(answers) && asked(item).every((q) => choicesFor(item, q).some((o) => o.key === answers[q.key]));
   const labelledCount = () => state.items.filter((item) => complete(item, state.labels[item.id])).length;
 
   // ---------- screens ----------
@@ -130,8 +158,12 @@
     show(
       el("h1", {}, done ? `Welcome back, ${state.name}` : `Hello, ${state.name}`),
       done ? el("p", {}, `${done} of ${total} labelled.`) : null,
-      el("div", { class: "instructions" }, (state.set.instructions || []).map((text) => el("p", {}, text))),
-      el("p", { class: "quiet small" }, "Number keys choose a label. The arrow keys move back and forward."),
+      el("div", { class: "instructions" }, (state.set.instructions || []).map((text) => el("p", {}, text)),
+        state.set.questions.filter((q) => q.options.some((o) => o.help)).map((q) => [
+          el("p", { class: "meanings-head" }, q.label),
+          el("dl", { class: "meanings" }, q.options.filter((o) => o.help).flatMap((o) => [el("dt", {}, o.label), el("dd", {}, o.help)])),
+        ])),
+      el("p", { class: "quiet small" }, "Keys: the key shown on a button chooses it, and the next line comes up after the last choice. Backspace takes back the last choice. The arrow keys move back and forward."),
       go,
     );
     go.focus();
@@ -151,9 +183,10 @@
   }
 
   // The lines of the exchange. The line being labelled is highlighted and says so in words.
-  function script(lines) {
+  function script(lines, opens) {
     const focus = lines.some((l) => l.focus) ? (l) => l.focus : (l, i) => i === lines.length - 1;
     return el("div", { class: "script full", role: "group", "aria-label": "The exchange" },
+      opens ? el("p", { class: "scene-start" }, "The scene starts here.") : null,
       lines.map((line, i) => el("p", { class: focus(line, i) ? "line judged" : "line context" },
         focus(line, i) ? el("span", { class: "tag" }, "Label this line") : null,
         el("span", { class: "who" }, line.speaker + ": "),
@@ -188,16 +221,17 @@
     } }, "Add a note");
     noteButton.hidden = noteOpen;
 
-    const blocks = state.set.questions.map((question, qi) => {
+    const blocks = asked(item).map((question, qi) => {
       const options = choicesFor(item, question);
       const buttons = options.map((o, oi) =>
-        el("button", { type: "button", "data-key": o.key, "aria-pressed": "false", onclick: () => choose(question, o.key) },
+        el("button", { type: "button", "data-key": o.key, "aria-pressed": "false", title: o.help || null, onclick: () => choose(question, o.key) },
           el("span", {}, o.label),
-          state.set.questions.length === 1 && oi < 9 ? el("kbd", { "aria-hidden": "true" }, String(oi + 1)) : null));
+          oi < KEYS.length ? el("kbd", { "aria-hidden": "true" }, KEYS[oi]) : null));
       const id = `q${qi}`;
-      return { question, options, buttons, node: el("div", { class: "qblock" },
+      const node = el("div", { class: "qblock" },
         el("p", { class: "question", id }, question.label),
-        el("div", { class: gridClass(options), role: "group", "aria-labelledby": id }, buttons)) };
+        el("div", { class: gridClass(options), role: "group", "aria-labelledby": id }, buttons));
+      return { question, options, buttons, node };
     });
 
     const backButton = el("button", { class: "link", type: "button", disabled: index === 0, onclick: () => back() }, "Back");
@@ -213,6 +247,9 @@
           b.disabled = saving;
         }
       }
+      // The keys act on the first question without an answer; its buttons show their keys.
+      const active = blocks.find((b) => !working[b.question.key]) || null;
+      for (const b of blocks) b.node.classList.toggle("active", b === active);
       const ready = complete(item, working);
       nextButton.disabled = !ready || saving;
       nextButton.textContent = noteOpen ? "Save and next" : "Next";
@@ -220,28 +257,19 @@
     }
 
     const changed = () =>
-      state.set.questions.some((q) => working[q.key] !== (state.labels[item.id] || {})[q.key]) ||
+      asked(item).some((q) => working[q.key] !== (state.labels[item.id] || {})[q.key]) ||
       noteInput.value.trim() !== (state.notes[item.id] || "");
 
+    // The label is kept on the page at once and sent in the background, so the next line comes up without a wait.
+    // send() keeps trying; the status line says so while anything is unsent, and the page warns before it is closed.
     async function save() {
-      saving = true;
-      paint();
-      say("");
-      try {
-        await call("/api/label/save", {
-          set: state.setId, name: state.name, item: item.id, answers: working,
-          note: noteOpen ? noteInput.value : "", client_at: new Date().toISOString(),
-        });
-        state.labels[item.id] = { ...working };
-        if (noteOpen && noteInput.value.trim()) state.notes[item.id] = noteInput.value.trim();
-        else delete state.notes[item.id];
-        return true;
-      } catch (err) {
-        saving = false;
-        paint();
-        say(`${err.message} This label isn't saved yet.`, true);
-        return false;
-      }
+      const note = noteOpen ? noteInput.value.trim() : "";
+      state.labels[item.id] = { ...working };
+      if (note) state.notes[item.id] = note;
+      else delete state.notes[item.id];
+      state.queue.push({ set: state.setId, name: state.name, item: item.id, answers: { ...working }, note, client_at: new Date().toISOString() });
+      send();
+      return true;
     }
 
     // One tap on the last unanswered question saves the item and brings up the next one.
@@ -268,20 +296,33 @@
         const option = block && block.options[n - 1];
         if (option) choose(block.question, option.key);
       },
+      // Takes back the last choice made on this line.
+      unchoose() {
+        const answered = blocks.filter((b) => working[b.question.key]);
+        if (!answered.length || saving) return;
+        delete working[answered[answered.length - 1].question.key];
+        paint();
+      },
     };
+    document.body.classList.add("labelling");
 
+    // On a wide screen the exchange sits on the left and the questions on the right.
     show(
       progress(index),
-      item.setup ? el("p", { class: "setup" }, item.setup) : null,
-      script(item.lines),
-      item.file ? el("button", { class: "play again", type: "button", onclick: () => {
-        audio = audio || new Audio(new URL(item.file, document.baseURI).href);
-        audio.currentTime = 0;
-        audio.play().catch(() => say("This clip didn't play. Tap Play to try again.", true));
-      } }, "Play") : null,
-      blocks.map((b) => b.node),
-      noteBox,
-      hint,
+      el("div", { class: "columns" },
+        el("div", { class: "reading" },
+          item.scene ? el("p", { class: "scene-name" }, item.scene) : null,
+          item.setup ? el("p", { class: "setup" }, item.setup) : null,
+          script(item.lines, item.opens),
+          item.file ? el("button", { class: "play again", type: "button", onclick: () => {
+            audio = audio || new Audio(new URL(item.file, document.baseURI).href);
+            audio.currentTime = 0;
+            audio.play().catch(() => say("This clip didn't play. Tap Play to try again.", true));
+          } }, "Play") : null),
+        el("div", { class: "asking" },
+          blocks.map((b) => b.node),
+          noteBox,
+          hint)),
       el("div", { class: "spacer" }),
       el("div", { class: "nav" }, backButton, noteButton, nextButton),
     );
@@ -290,6 +331,7 @@
 
   function showDone() {
     state.screen = null;
+    document.body.classList.remove("labelling");
     const total = state.items.length;
     const done = labelledCount();
     show(
@@ -309,7 +351,8 @@
       if (event.key === "Enter") { event.preventDefault(); state.screen.next(); }
       return;
     }
-    if (/^[1-9]$/.test(event.key)) { event.preventDefault(); state.screen.key(Number(event.key)); }
+    if (event.key.length === 1 && KEYS.includes(event.key)) { event.preventDefault(); state.screen.key(KEYS.indexOf(event.key) + 1); }
+    else if (event.key === "Backspace") { event.preventDefault(); state.screen.unchoose(); }
     else if (event.key === "ArrowLeft") { event.preventDefault(); state.screen.back(); }
     else if (event.key === "ArrowRight") { event.preventDefault(); state.screen.next(); }
   });

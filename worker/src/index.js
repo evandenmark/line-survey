@@ -92,7 +92,8 @@ async function route(request, env) {
   }
 
   if (request.method === "GET" && path === "/api/labelsets") {
-    return ok({ sets: Object.values(LABEL_SETS).map((s) => ({ id: s.id, title: s.title })) });
+    // A set marked unlisted is reached only by its own link.
+    return ok({ sets: Object.values(LABEL_SETS).filter((s) => s.listed !== false).map((s) => ({ id: s.id, title: s.title })) });
   }
 
   if (request.method === "GET" && path === "/api/labelset") {
@@ -328,7 +329,9 @@ async function labelSave(env, set, name, body) {
   const item = set.items.find((i) => i.id === body.item);
   if (!item) return fail(400, "bad_request", "That item isn't on this page.");
   const answers = body.answers && typeof body.answers === "object" ? body.answers : {};
-  for (const question of set.questions) {
+  // An item can ask only some of the set's questions (`only`: a list of question keys).
+  const asked = set.questions.filter((q) => !Array.isArray(item.only) || item.only.includes(q.key));
+  for (const question of asked) {
     const value = answers[question.key];
     if (!choicesFor(set, item, question).some((o) => o.key === value)) {
       return fail(400, "bad_request", "Choose one of the buttons for every question.");
@@ -342,7 +345,7 @@ async function labelSave(env, set, name, body) {
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
   );
   await env.DB.batch(
-    set.questions.map((q) => insert.bind(set.id, name.key, name.shown, item.id, q.key, answers[q.key], note || null, clientAt, now)),
+    asked.map((q) => insert.bind(set.id, name.key, name.shown, item.id, q.key, answers[q.key], note || null, clientAt, now)),
   );
   return ok({ ok: true });
 }
