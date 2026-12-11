@@ -33,6 +33,7 @@ r = await call("/api/survey?s=test5");
 assert.equal(r.data.then, "test6");
 assert.equal(r.data.section, "Part 1");
 assert.equal(r.data.first, true);
+assert.equal(r.data.autoplay, true);
 assert.equal(r.data.answers.find((a) => a.key === "delivery").more.answers.length, 3);
 done("the first part names the part after it, its own name, and the answer that asks one more thing");
 

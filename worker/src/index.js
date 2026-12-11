@@ -21,6 +21,7 @@
 //   then        the part that follows this one
 //   after       the part that must be finished before this one opens
 //   slots_from  the part whose numbered slot a listener keeps here, so one person hears one plan throughout
+// `autoplay: true` has the page start each clip by itself a moment after it comes up.
 // `reserved` keeps a slot for named people ({"1": ["sam"]}), and `listed: false` keeps a survey out of the list.
 // An answer can ask one more thing when it is tapped (`more`: a question and its own answers); what is tapped
 // there is stored in the answer's detail.
@@ -156,6 +157,7 @@ function describe(survey) {
     noun: survey.noun || null,
     judge: survey.judge || null,
     section: survey.section || null,
+    autoplay: Boolean(survey.autoplay),
     first: !survey.after,
     then: survey.then && openSurvey(survey.then) ? survey.then : null,
     ...(modeOf(survey) === "adjust" ? { adjust: survey.adjust } : {}),

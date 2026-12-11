@@ -82,7 +82,9 @@ node tools/compare_labels.mjs <label set> <name> other-labels.json --remote # ag
 
 ## Rules the page keeps
 
-- A clip never starts by itself. The listener taps Play (or presses the space bar).
+- A clip never starts by itself, unless the survey sets `"autoplay": true`: then each clip starts a moment after it comes up
+  (and the first play of a set-it-yourself clip). A pick-the-best exchange never does. If the browser refuses to start
+  sound without a tap, the listener taps Play (or presses the space bar) as usual.
 - The answers unlock when the clip has played to the end. One tap (or a number key) answers and brings up the next clip.
 - Replays are counted.
 - On a `pick` survey the answers unlock when every version has played to the end. On an `adjust` survey **Sounds right**

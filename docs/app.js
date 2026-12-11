@@ -1,5 +1,6 @@
 // The survey page. One clip at a time: tap play, listen to the end, tap one answer.
-// A clip never starts by itself. The answer service decides which clips a listener hears.
+// A clip starts by itself only on a survey that asks for it (`autoplay`), and then a moment after it comes up.
+// The answer service decides which clips a listener hears.
 //
 // A survey has one of three kinds of clip:
 //   rate    one recording and one tap on an answer
@@ -191,7 +192,7 @@
     const go = el("button", { class: "primary", type: "button", onclick: () => showClip(state.next) },
       done ? "Continue" : "Begin");
     const steps = el("ol", { class: "steps" },
-      (state.survey.steps || ["Tap Play and listen to the end.", "Tap one answer. The next clip comes up."]).map((text) => el("li", {}, text)),
+      (state.survey.steps || [state.survey.autoplay ? "Each clip starts by itself. Listen to the end." : "Tap Play and listen to the end.", "Tap one answer. The next clip comes up."]).map((text) => el("li", {}, text)),
       el("li", {}, "Stop whenever you like. Your place is kept."),
     );
     const tips = el("p", { class: "quiet small" }, `${total} short ${noun()}. Headphones are best. Go with your first reaction.`);
@@ -281,6 +282,7 @@
     return wrap;
   }
 
+  const AUTOPLAY_AFTER_MS = 700;
   const PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
 
   function audioFor(item) {
@@ -384,6 +386,11 @@
     );
     paint();
     playButton.focus({ preventScroll: true });
+    // On a survey that asks for it, the clip starts by itself a moment after it comes up. If the browser
+    // won't start sound without a tap, nothing happens and Play works as usual.
+    if (state.survey.autoplay && !afterUndo) {
+      setTimeout(() => { if (state.clip === clip && clip.plays === 0 && !clip.playing && !clip.saving) play(true); }, AUTOPLAY_AFTER_MS);
+    }
   }
 
   // Bring the buttons into line with where the clip is.
@@ -402,6 +409,7 @@
     hint.textContent = clip.saving ? "Saving…"
       : clip.ended ? ""
       : clip.playing ? "The answers unlock when the clip finishes."
+      : state.survey.autoplay && clip.plays === 0 ? "The answers unlock when the clip finishes."
       : "Tap Play. The answers unlock when the clip finishes.";
     undoButton.disabled = !state.canUndo || clip.saving || clip.playing;
   }
@@ -416,7 +424,7 @@
     }
   }
 
-  async function play() {
+  async function play(byItself) {
     const clip = state.clip;
     if (clip && clip.play) return clip.play();
     if (!clip || clip.playing || clip.saving) return;
@@ -432,7 +440,7 @@
       if (state.clip !== clip) return;
       clip.playing = false;
       paint();
-      say("This clip didn't play. Tap Play to try again.", true);
+      if (byItself !== true) say("This clip didn't play. Tap Play to try again.", true);
     }
   }
 
@@ -656,6 +664,16 @@
     );
     clip.paint();
     playButton.focus({ preventScroll: true });
+    // The first play from the top starts by itself where the survey asks for it and the browser allows sound.
+    if (state.survey.autoplay) {
+      setTimeout(async () => {
+        const fresh = () => state.clip === clip && clip.plays === 0 && !clip.playing && !clip.saving;
+        if (!fresh()) return;
+        const out = sounds();
+        await Promise.race([out.state === "suspended" ? out.resume().catch(() => {}) : null, new Promise((done) => setTimeout(done, 400))]);
+        if (out.state === "running" && fresh()) clip.play();
+      }, AUTOPLAY_AFTER_MS);
+    }
   }
 
   // ---------- "pick the best" exchanges ----------
