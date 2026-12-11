@@ -6,6 +6,11 @@
 //   POST /api/answer             {survey, name, pos, clip, answer, plays, ...}
 //   POST /api/undo               {survey, name}   -> takes back the answer just given
 //
+// A survey has one of three kinds of clip (its `mode`):
+//   rate    one recording, one tap on an answer (the default)
+//   adjust  the listener moves the last line earlier or later until it sounds right; the answer is the gap
+//   pick    the same exchange in several versions; the answer is the position of the one picked, or "none"
+//
 // Labelling (one person putting labels on lines, not a listening survey):
 //   GET  /api/labelsets          the label sets
 //   GET  /api/labelset?s=<id>    one label set's title, instructions and questions
@@ -137,8 +142,33 @@ function describe(survey) {
     task: survey.task || "",
     question: survey.question,
     answers: survey.answers,
+    mode: modeOf(survey),
+    steps: survey.steps || null,
+    noun: survey.noun || null,
+    judge: survey.judge || null,
+    ...(modeOf(survey) === "adjust" ? { adjust: survey.adjust } : {}),
     total: survey.assignments["1"].length,
   };
+}
+
+function modeOf(survey) {
+  return survey.mode === "adjust" || survey.mode === "pick" ? survey.mode : "rate";
+}
+
+// A gap is stored as text with two decimals. It must be a whole number of steps from the clip's start, inside the range.
+function gapAnswer(survey, clip, raw) {
+  const { step, min, max } = survey.adjust;
+  const gap = typeof raw === "string" && /^-?\d+\.\d{2}$/.test(raw) ? Number(raw) : NaN;
+  if (!Number.isFinite(gap) || gap < min - 1e-9 || gap > max + 1e-9) return null;
+  const steps = (gap - clip.start) / step;
+  return Math.abs(steps - Math.round(steps)) < 1e-6 ? gap.toFixed(2) : null;
+}
+
+// The detail a page sends is kept only if it is a small plain object.
+function detailText(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const text = JSON.stringify(raw);
+  return text.length <= 4000 ? text : null;
 }
 
 // "  Evan   D " and "evan d" are the same listener.
@@ -205,7 +235,12 @@ async function enter(env, survey, name) {
   const order = survey.assignments[String(listener.slot)];
   const items = order.map((id, pos) => {
     const clip = survey.clips[id];
-    return { pos, clip: id, file: clip.file, setup: clip.setup, lines: clip.lines, opens: Boolean(clip.opens), practice: clip.kind === "practice" };
+    const common = { pos, clip: id, setup: clip.setup, lines: clip.lines, opens: Boolean(clip.opens), practice: clip.kind === "practice" };
+    // The page moves the last line itself, so it is told where to start. Nothing on the screen shows it.
+    if (modeOf(survey) === "adjust") return { ...common, parts: clip.parts, start: clip.start };
+    // The versions in the order this listener gets them. Which is which stays here.
+    if (modeOf(survey) === "pick") return { ...common, files: clip.files };
+    return { ...common, file: clip.file };
   });
   const answered = await countedAnswers(env, survey, name);
   return ok({ ...describe(survey), name: listener.name, items, next: answered.length, total: items.length });
@@ -227,7 +262,12 @@ async function answer(env, survey, name, body) {
   if (pos < next) return ok({ ok: true, duplicate: true, next, total: order.length, can_undo: false });
   if (pos > next) return fail(409, "out_of_order", "This survey moved on in another window.", { next });
   if (body.clip !== order[pos]) return fail(409, "out_of_order", "This survey moved on in another window.", { next });
-  if (!survey.answers.some((a) => a.key === body.answer)) return fail(400, "bad_request", "That isn't one of the answers.");
+  const clip = survey.clips[order[pos]];
+  const mode = modeOf(survey);
+  const given = mode === "adjust" ? gapAnswer(survey, clip, body.answer) : body.answer;
+  if (mode === "adjust" ? given === null : !survey.answers.some((a) => a.key === given)) {
+    return fail(400, "bad_request", "That isn't one of the answers.");
+  }
 
   const undoneBefore = await env.DB.prepare(
     "SELECT 1 AS x FROM answers WHERE survey = ?1 AND name_key = ?2 AND undone = 1 AND pos >= ?3 LIMIT 1",
@@ -237,13 +277,14 @@ async function answer(env, survey, name, body) {
   const plays = smallInt(body.plays, 99);
   // A clip must be played before it is answered, unless this is the second go after an undo.
   if (plays === null || (plays === 0 && !undoneBefore)) return fail(400, "not_played", "Play the clip before answering.");
+  // Every version of an exchange must be heard before one is picked.
+  if (mode === "pick" && plays < clip.files.length && !undoneBefore) return fail(400, "not_played", "Play every version before answering.");
 
-  const clip = survey.clips[order[pos]];
   try {
     await env.DB.prepare(
       `INSERT INTO answers (survey, name_key, slot, pos, clip, line, version, kind, answer, plays,
-                            ms_shown, ms_after_end, client_at, server_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)`,
+                            ms_shown, ms_after_end, client_at, server_at, detail)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)`,
     )
       .bind(
         survey.id,
@@ -254,12 +295,13 @@ async function answer(env, survey, name, body) {
         clip.line,
         clip.version,
         clip.kind,
-        body.answer,
+        given,
         plays,
         smallInt(body.ms_shown, 86_400_000),
         smallInt(body.ms_after_end, 86_400_000),
         typeof body.client_at === "string" ? body.client_at.slice(0, 40) : null,
         new Date().toISOString(),
+        detailText(body.detail),
       )
       .run();
   } catch (err) {

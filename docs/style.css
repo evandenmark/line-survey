@@ -297,3 +297,15 @@ main > .script.full { flex: none; overflow-y: visible; }
   body.labelling .answers.many button, body.labelling .answers button { min-height: 44px; font-size: 0.98rem; }
   body.labelling .answers { gap: 8px; }
 }
+
+/* "Set it yourself": Earlier and Later side by side, Sounds right across the bottom */
+.answers.adjust { grid-template-columns: 1fr 1fr; }
+.answers.adjust .settle { grid-column: 1 / -1; }
+.answers.adjust .settle:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+
+/* "Pick the best": one column for each version, its Play button above its answer */
+.versions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.version { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.version button.play, .version button.play.again { min-height: 68px; font-size: 1.05rem; gap: 8px; padding: 8px; }
+.version button.play svg { width: 20px; height: 20px; }
+.line.unplayed { opacity: 0.7; }

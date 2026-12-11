@@ -9,7 +9,7 @@
     "api": "node tools/build_index.mjs && wrangler dev --port 8787 --var ALLOW_LOCAL:1",
     "site": "node tools/serve_site.mjs 8788",
     "deploy": "node tools/build_index.mjs && wrangler deploy",
-    "test": "node tools/api_test.mjs && node tools/label_test.mjs",
+    "test": "node tools/api_test.mjs && node tools/modes_test.mjs && node tools/label_test.mjs",
     "export": "node tools/export.mjs",
     "reset-test": "node tools/reset_test.mjs"
   },

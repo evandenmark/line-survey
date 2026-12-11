@@ -28,8 +28,8 @@ const done = (what) => console.log(`  ok ${++step}. ${what}`);
 // Surveys
 let r = await call("/api/surveys");
 assert.equal(r.status, 200);
-assert.deepEqual(r.data.surveys.map((s) => s.id).sort(), ["test1", "test2"]);
-done("both test surveys are listed as open");
+assert.deepEqual(r.data.surveys.map((s) => s.id).sort(), ["test1", "test2", "test3", "test4"]);
+done("the four test surveys are listed as open");
 
 r = await call("/api/survey?s=nope");
 assert.equal(r.status, 404);

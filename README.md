@@ -3,7 +3,7 @@
 A small listening survey. A listener types a first name, hears short audio clips one at a time, and taps one
 answer per clip. They can stop and come back; the name finds their place.
 
-At the moment it holds only test material: two test surveys with placeholder clips (two computer voices) and three
+At the moment it holds only test material: four test surveys with placeholder clips (two computer voices) and three
 test labelling pages with invented lines.
 
 ## How it fits together
@@ -17,6 +17,26 @@ test labelling pages with invented lines.
 
 The page asks the service for a listener's clips. The service gives each new name the lowest free numbered slot,
 and a slot fixes the clips and their order. The page is never told which version of a line a clip is.
+
+## Three kinds of clip
+
+A survey has one kind, set by `"mode"` in its file.
+
+| Mode | What the listener does | Test survey |
+|---|---|---|
+| `rate` (the default) | Hears one recording and taps one answer | `test1`, `test2` |
+| `adjust` | Taps **Earlier** or **Later** to move the last line in steps, then **Sounds right** | `test3` |
+| `pick` | Hears the same exchange in three versions, numbered 1 to 3, and picks the best or **No difference** | `test4` |
+
+- **`adjust`.** A clip is three recordings (`parts`: the context, line A, line B) and a starting gap (`start`). The page
+  puts them together, so nothing on screen shows the gap. Line A's recording ends on its last sound and line B's
+  starts on its first; they are FLAC, which has no padding at the ends. When line B starts before line A has ended,
+  line A carries on under it and fades to silence over `adjust.fade` seconds. The stored answer is the gap in
+  seconds; `detail` holds every gap the listener stepped through. Keys: 1 or ← earlier, 2 or → later, 3 sounds right.
+- **`pick`.** A clip is one exchange with its recordings in one order (`files`, and `order` naming the version at
+  each position, which the page is never sent). The answers unlock when every version has been heard to the end.
+  The stored answer is the position picked; the export adds `picked`, the version that sat there. A line marked
+  `unplayed` is shown on screen but is not in the recordings.
 
 ## Labelling pages
 
@@ -44,6 +64,8 @@ node tools/compare_labels.mjs <label set> <name> other-labels.json --remote # ag
 - A clip never starts by itself. The listener taps Play (or presses the space bar).
 - The answers unlock when the clip has played to the end. One tap (or a number key) answers and brings up the next clip.
 - Replays are counted.
+- On a `pick` survey the answers unlock when every version has played to the end. On an `adjust` survey **Sounds right**
+  unlocks when the gap now set has been heard.
 - The answer just given can be taken back once, for a mis-tap. The taken-back answer stays in the database, marked.
 - Answers are given in order, and each clip position has at most one answer that counts.
 
@@ -53,8 +75,8 @@ node tools/compare_labels.mjs <label set> <name> other-labels.json --remote # ag
 npm install
 npm run db:local     # create the local database
 npm run api          # the answer service on http://localhost:8787
-npm run site         # the page on http://localhost:8788  (open /?s=test1 or /?s=test2)
-npm test             # 25 checks of the service, with dummy names (the test data must be empty)
+npm run site         # the page on http://localhost:8788  (open /?s=test1 ... /?s=test4)
+npm test             # 34 checks of the service, with dummy names (the test data must be empty)
 npm run export test1 # write the answers to exports/ and check them against the survey's plan
 npm run reset-test   # delete the test surveys' listeners and answers
 ```
@@ -70,4 +92,4 @@ npm run deploy       # the answer service
 git push             # the page and clips (GitHub Pages serves docs/ from main)
 ```
 
-`npm run placeholders` regenerates the placeholder clips and the two test surveys (macOS `say` and `ffmpeg`).
+`npm run placeholders` regenerates the placeholder clips and the four test surveys (macOS `say` and `ffmpeg`).

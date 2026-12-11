@@ -1,0 +1,309 @@
+{
+  "id": "test3",
+  "title": "Test survey 3 (set the timing)",
+  "intro": "A test of the survey site. The clips are two computer voices reading placeholder lines.",
+  "mode": "adjust",
+  "adjust": {
+    "step": 0.15,
+    "min": -0.9,
+    "max": 2.1,
+    "fade": 0.4
+  },
+  "instructions": [
+    "Set the timing yourself. Same job, different tool.",
+    "Play the clip. If the highlighted line comes in too late, tap Earlier. If it comes in too early, tap Later. Each tap moves it a little and plays the last two lines again. Keep going until it sounds right, then tap Sounds right.",
+    "A line can come in over the end of the one before it and cut the speaker off, if that is what the moment wants. There is no number to aim for. Trust your ear."
+  ],
+  "steps": [
+    "Tap Play and listen to the end.",
+    "Tap Earlier or Later until the highlighted line comes in at the right moment.",
+    "Tap Sounds right. The next clip comes up."
+  ],
+  "task": "Move the highlighted line until it comes in at the right moment.",
+  "question": "Move the highlighted line until it sounds right:",
+  "judge": "Move this line",
+  "answers": [],
+  "open": true,
+  "slots": 3,
+  "clips": {
+    "6009d0a48f": {
+      "parts": {
+        "context": "clips/b534ec9bd0.flac",
+        "a": "clips/9781eb1b8f.flac",
+        "b": "clips/03d80fbab9.flac"
+      },
+      "start": -0.3,
+      "line": "S1",
+      "version": "start_-0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 1. Two test voices, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Set it yourself, exchange 1. First line of context."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A of exchange 1."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the one you move."
+        }
+      ]
+    },
+    "f9b02fb57e": {
+      "parts": {
+        "context": "clips/b534ec9bd0.flac",
+        "a": "clips/9781eb1b8f.flac",
+        "b": "clips/03d80fbab9.flac"
+      },
+      "start": 1.2,
+      "line": "S1",
+      "version": "start_1.20",
+      "kind": "study",
+      "setup": "Placeholder exchange 1. Two test voices, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Set it yourself, exchange 1. First line of context."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A of exchange 1."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the one you move."
+        }
+      ]
+    },
+    "d946c3605b": {
+      "parts": {
+        "context": "clips/078f2fcbf0.flac",
+        "a": "clips/7240d17481.flac",
+        "b": "clips/a02ca246de.flac"
+      },
+      "start": -0.3,
+      "line": "S2",
+      "version": "start_-0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Set it yourself, exchange 2. First line of context."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A of exchange 2."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the one you move."
+        }
+      ]
+    },
+    "2d70a8155e": {
+      "parts": {
+        "context": "clips/078f2fcbf0.flac",
+        "a": "clips/7240d17481.flac",
+        "b": "clips/a02ca246de.flac"
+      },
+      "start": 1.2,
+      "line": "S2",
+      "version": "start_1.20",
+      "kind": "study",
+      "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Set it yourself, exchange 2. First line of context."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A of exchange 2."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the one you move."
+        }
+      ]
+    },
+    "cb91b6a623": {
+      "parts": {
+        "context": "clips/66e4e0443a.flac",
+        "a": "clips/dd60d67617.flac",
+        "b": "clips/344d121a31.flac"
+      },
+      "start": -0.3,
+      "line": "S3",
+      "version": "start_-0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 3. Two test voices, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Set it yourself, exchange 3. First line of context."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A of exchange 3."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the one you move."
+        }
+      ]
+    },
+    "6ff0406783": {
+      "parts": {
+        "context": "clips/66e4e0443a.flac",
+        "a": "clips/dd60d67617.flac",
+        "b": "clips/344d121a31.flac"
+      },
+      "start": 1.2,
+      "line": "S3",
+      "version": "start_1.20",
+      "kind": "study",
+      "setup": "Placeholder exchange 3. Two test voices, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "Set it yourself, exchange 3. First line of context."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A of exchange 3."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the one you move."
+        }
+      ]
+    },
+    "7ed96440c5": {
+      "parts": {
+        "context": null,
+        "a": "clips/ae3cdb4a32.flac",
+        "b": "clips/ed818e7c69.flac"
+      },
+      "start": -0.3,
+      "line": "S4",
+      "version": "start_-0.30",
+      "kind": "study",
+      "setup": "Placeholder exchange 4. Written set-up: this is where the test scene begins, so there are no earlier lines to hear.",
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "This is line A of exchange 4."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the one you move."
+        }
+      ],
+      "opens": true
+    },
+    "12b89e0b8a": {
+      "parts": {
+        "context": null,
+        "a": "clips/ae3cdb4a32.flac",
+        "b": "clips/ed818e7c69.flac"
+      },
+      "start": 1.2,
+      "line": "S4",
+      "version": "start_1.20",
+      "kind": "study",
+      "setup": "Placeholder exchange 4. Written set-up: this is where the test scene begins, so there are no earlier lines to hear.",
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "This is line A of exchange 4."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the one you move."
+        }
+      ],
+      "opens": true
+    },
+    "9763201625": {
+      "parts": {
+        "context": "clips/8eb368cf1b.flac",
+        "a": "clips/f4184162c7.flac",
+        "b": "clips/03673fec44.flac"
+      },
+      "start": -0.3,
+      "line": "SP1",
+      "version": "start_-0.30",
+      "kind": "practice",
+      "setup": "Practice clip. Two test voices, nothing from a show.",
+      "lines": [
+        {
+          "speaker": "Voice one",
+          "text": "This is a practice clip. First line of context."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "Second line of context."
+        },
+        {
+          "speaker": "Voice one",
+          "text": "This is line A."
+        },
+        {
+          "speaker": "Voice two",
+          "text": "And this is line B, the one you move."
+        }
+      ]
+    }
+  },
+  "assignments": {
+    "1": [
+      "9763201625",
+      "f9b02fb57e",
+      "6ff0406783",
+      "7ed96440c5",
+      "d946c3605b"
+    ],
+    "2": [
+      "9763201625",
+      "cb91b6a623",
+      "6009d0a48f",
+      "12b89e0b8a",
+      "2d70a8155e"
+    ],
+    "3": [
+      "9763201625",
+      "f9b02fb57e",
+      "6ff0406783",
+      "7ed96440c5",
+      "d946c3605b"
+    ]
+  }
+}

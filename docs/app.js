@@ -1,5 +1,10 @@
 // The survey page. One clip at a time: tap play, listen to the end, tap one answer.
 // A clip never starts by itself. The answer service decides which clips a listener hears.
+//
+// A survey has one of three kinds of clip:
+//   rate    one recording and one tap on an answer
+//   adjust  the listener moves the last line earlier or later until it sounds right
+//   pick    the same exchange in several versions, and the listener picks the best
 
 (() => {
   "use strict";
@@ -167,11 +172,10 @@
     const go = el("button", { class: "primary", type: "button", onclick: () => showClip(state.next) },
       done ? "Continue" : "Begin");
     const steps = el("ol", { class: "steps" },
-      el("li", {}, "Tap Play and listen to the end."),
-      el("li", {}, "Tap one answer. The next clip comes up."),
+      (state.survey.steps || ["Tap Play and listen to the end.", "Tap one answer. The next clip comes up."]).map((text) => el("li", {}, text)),
       el("li", {}, "Stop whenever you like. Your place is kept."),
     );
-    const tips = el("p", { class: "quiet small" }, `${total} short clips. Headphones are best. Go with your first reaction.`);
+    const tips = el("p", { class: "quiet small" }, `${total} short ${noun()}. Headphones are best. Go with your first reaction.`);
     if (done) {
       // Coming back: the place, and a one-line reminder of the task.
       show(
@@ -195,6 +199,11 @@
     go.focus();
   }
 
+  // What one item is called on this survey: "clips" unless the survey says otherwise.
+  function noun() {
+    return state.survey.noun || "clips";
+  }
+
   function progress(done, total) {
     return el("div", { class: "progress" },
       el("div", {
@@ -207,16 +216,22 @@
   }
 
   // The script of the clip. The last line is the one being judged: it is highlighted and labelled in words.
+  // A line marked `unplayed` is on the screen for context only: the recording starts after it.
   function script(lines, opens) {
+    const firstPlayed = lines.findIndex((line) => !line.unplayed);
     return el("div", { class: "script", role: "group", "aria-label": "Script of this clip" },
       opens ? el("p", { class: "scene-start" }, "The scene starts here.") : null,
-      lines.map((line, i) => {
+      lines.flatMap((line, i) => {
         const judged = i === lines.length - 1;
-        return el("p", { class: judged ? "line judged" : "line" },
-          judged ? el("span", { class: "tag" }, "Judge this line") : null,
-          el("span", { class: "who" }, line.speaker + ": "),
-          el("span", { class: "said" }, line.text),
-        );
+        return [
+          i === 0 && line.unplayed ? el("p", { class: "scene-start" }, "Just before (not played)") : null,
+          i === firstPlayed && i > 0 ? el("p", { class: "scene-start" }, "What you hear") : null,
+          el("p", { class: judged ? "line judged" : line.unplayed ? "line unplayed" : "line" },
+            judged ? el("span", { class: "tag" }, state.survey.judge || "Judge this line") : null,
+            el("span", { class: "who" }, line.speaker + ": "),
+            el("span", { class: "said" }, line.text),
+          ),
+        ];
       }));
   }
 
@@ -259,6 +274,8 @@
   function showClip(pos, afterUndo) {
     const item = state.items[pos];
     if (!item) return showDone();
+    if (state.survey.mode === "adjust") return showAdjust(pos);
+    if (state.survey.mode === "pick") return showPick(pos, afterUndo);
     stopAudio();
     const audio = audioFor(item);
     const upcoming = state.items[pos + 1];
@@ -268,6 +285,7 @@
       pos, item, audio, plays: 0, ended: Boolean(afterUndo), playing: false, saving: false,
       shownAt: performance.now(), endedAt: afterUndo ? performance.now() : null,
     };
+    clip.halt = () => { audio.pause(); clip.playing = false; };
     state.clip = clip;
 
     const playLabel = el("span", {}, "Play");
@@ -319,6 +337,7 @@
   function paint() {
     const clip = state.clip;
     if (!clip || !clip.ui) return;
+    if (clip.paint) return clip.paint();
     const { playButton, playLabel, hint, answerButtons, undoButton } = clip.ui;
     // While it plays the button stays focusable but does nothing, so the keyboard focus isn't lost.
     playButton.disabled = clip.saving;
@@ -336,6 +355,7 @@
 
   function stopAudio() {
     const clip = state.clip;
+    if (clip && clip.stop) return clip.stop();
     if (clip && clip.audio) {
       clip.audio.onended = null;
       clip.audio.onerror = null;
@@ -345,6 +365,7 @@
 
   async function play() {
     const clip = state.clip;
+    if (clip && clip.play) return clip.play();
     if (!clip || clip.playing || clip.saving) return;
     say("");
     clip.playing = true;
@@ -362,14 +383,18 @@
     }
   }
 
-  async function answer(key) {
+  function answer(key) {
     const clip = state.clip;
-    if (!clip || !clip.ended || clip.saving) return;
+    if (!clip || !clip.ended) return;
+    submit(clip, key, clip.ui.answerButtons.find((b) => b.dataset.key === key));
+  }
+
+  // Saves an answer and brings up the next clip. All three kinds of clip end here.
+  async function submit(clip, value, chosen, detail) {
+    if (!clip || clip.saving || state.clip !== clip) return;
     clip.saving = true;
-    clip.audio.pause();
-    clip.playing = false;
-    const chosen = clip.ui.answerButtons.find((b) => b.dataset.key === key);
-    chosen.classList.add("chosen");
+    clip.halt();
+    if (chosen) chosen.classList.add("chosen");
     paint();
     say("");
     const now = performance.now();
@@ -379,11 +404,12 @@
         name: state.name,
         pos: clip.pos,
         clip: clip.item.clip,
-        answer: key,
+        answer: value,
         plays: clip.plays,
         ms_shown: Math.round(now - clip.shownAt),
         ms_after_end: clip.endedAt == null ? null : Math.round(now - clip.endedAt),
         client_at: new Date().toISOString(),
+        ...(detail ? { detail } : {}),
       });
       state.next = result.next;
       state.canUndo = Boolean(result.can_undo);
@@ -392,15 +418,333 @@
     } catch (err) {
       if (err.code === "out_of_order" || err.code === "not_entered") return resync(err.message);
       clip.saving = false;
-      chosen.classList.remove("chosen");
+      if (chosen) chosen.classList.remove("chosen");
       paint();
       say(`${err.message} Your answer isn't saved yet: tap it again.`, true);
     }
   }
 
+  // ---------- "set it yourself" clips ----------
+  //
+  // The clip comes as three recordings: the lines of context, line A, and line B. Line A's recording ends on
+  // its last sound and line B's starts on its first, so the gap set here is the gap that is heard. When B starts
+  // before A has finished, A carries on under it and fades to silence.
+
+  let audioContext = null;
+  const decoded = new Map(); // address of a recording -> promise of its decoded sound
+
+  function sounds() {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    return audioContext;
+  }
+
+  function sound(file) {
+    const url = new URL(file, document.baseURI).href;
+    if (!decoded.has(url)) {
+      const loading = fetch(url)
+        .then((response) => {
+          if (!response.ok) throw new Error("missing recording");
+          return response.arrayBuffer();
+        })
+        .then((bytes) => sounds().decodeAudioData(bytes));
+      loading.catch(() => decoded.delete(url));
+      decoded.set(url, loading);
+    }
+    return decoded.get(url);
+  }
+
+  function soundsFor(item) {
+    return Promise.all([item.parts.context ? sound(item.parts.context) : null, sound(item.parts.a), sound(item.parts.b)]);
+  }
+
+  function showAdjust(pos) {
+    const item = state.items[pos];
+    const { step, min, max, fade } = state.survey.adjust;
+    stopAudio();
+    soundsFor(item).catch(() => {});
+    const upcoming = state.items[pos + 1];
+    if (upcoming) soundsFor(upcoming).catch(() => {});
+
+    // The gap is counted in whole steps from where the clip starts, so it never drifts.
+    const clip = {
+      pos, item, moved: 0, path: [item.start], heard: new Set(), plays: 0, whole: 0, run: 0, sources: [],
+      playing: false, saving: false, unlocked: false, shownAt: performance.now(), endedAt: null,
+    };
+    const gap = () => Math.round((item.start + clip.moved * step) * 100) / 100;
+    const lowest = Math.round((min - item.start) / step);
+    const highest = Math.round((max - item.start) / step);
+
+    clip.halt = () => {
+      clip.run += 1;
+      for (const source of clip.sources) {
+        source.onended = null;
+        try { source.stop(); } catch { /* it never started */ }
+      }
+      clip.sources = [];
+      clip.playing = false;
+    };
+    clip.stop = clip.halt;
+    clip.play = () => { if (!clip.playing) playFrom(true); };
+
+    async function playFrom(top) {
+      if (clip.saving) return;
+      say("");
+      clip.halt();
+      const run = clip.run;
+      clip.playing = true;
+      clip.paint();
+      let parts;
+      try {
+        if (sounds().state === "suspended") await sounds().resume();
+        parts = await soundsFor(item);
+      } catch {
+        if (state.clip !== clip || clip.run !== run) return;
+        clip.playing = false;
+        clip.paint();
+        say("This clip didn't load. Tap Play to try again.", true);
+        return;
+      }
+      if (state.clip !== clip || clip.run !== run) return;
+      const out = sounds();
+      const [context, a, b] = parts;
+      const set = gap();
+      const begin = (buffer, when, into) => {
+        const source = out.createBufferSource();
+        source.buffer = buffer;
+        source.connect(into || out.destination);
+        source.start(when);
+        clip.sources.push(source);
+        return source;
+      };
+      let at = out.currentTime + 0.06;
+      if (top && context) {
+        begin(context, at);
+        at += context.duration;
+      }
+      const aEnds = at + a.duration;
+      const bStarts = Math.max(at, aEnds + set);
+      const under = out.createGain();
+      under.connect(out.destination);
+      if (bStarts < aEnds) {
+        under.gain.setValueAtTime(1, bStarts);
+        under.gain.linearRampToValueAtTime(0, bStarts + fade);
+      }
+      begin(a, at, under);
+      begin(b, bStarts).onended = () => {
+        if (state.clip !== clip || clip.run !== run) return;
+        clip.playing = false;
+        clip.heard.add(set);
+        if (top) clip.unlocked = true;
+        if (clip.endedAt == null) clip.endedAt = performance.now();
+        clip.paint();
+      };
+      clip.plays += 1;
+      if (top) clip.whole += 1;
+    }
+
+    function move(by) {
+      const to = clip.moved + by;
+      if (clip.saving || !clip.unlocked || to < lowest || to > highest) return;
+      clip.moved = to;
+      if (clip.path.length < 200) clip.path.push(gap());
+      playFrom(false);
+    }
+
+    const playLabel = el("span", {}, "Play");
+    const playButton = el("button", { class: "play", type: "button", onclick: () => clip.play() });
+    playButton.innerHTML = PLAY_ICON;
+    playButton.append(playLabel);
+    const hint = el("p", { class: "hint", id: "hint" });
+    const key = (n) => el("kbd", { "aria-hidden": "true" }, String(n));
+    const earlier = el("button", { type: "button", "aria-describedby": "hint", onclick: () => move(-1) }, el("span", {}, "Earlier"), key(1));
+    const later = el("button", { type: "button", "aria-describedby": "hint", onclick: () => move(1) }, el("span", {}, "Later"), key(2));
+    const right = el("button", {
+      class: "settle", type: "button", "aria-describedby": "hint",
+      onclick: () => submit(clip, gap().toFixed(2), right, { path: clip.path, whole: clip.whole }),
+    }, el("span", {}, "Sounds right"), key(3));
+    const undoButton = el("button", { class: "link", type: "button", onclick: () => undo() }, "Undo my last answer");
+    clip.ui = { answerButtons: [earlier, later, right], earlier, later };
+
+    clip.paint = () => {
+      playButton.disabled = clip.saving;
+      playButton.setAttribute("aria-disabled", String(clip.playing || clip.saving));
+      playButton.classList.toggle("playing", clip.playing);
+      playButton.classList.toggle("again", !clip.playing && clip.unlocked);
+      playLabel.textContent = clip.playing ? "Playing…" : clip.unlocked ? "Play from the top" : "Play";
+      earlier.disabled = !clip.unlocked || clip.saving || clip.moved <= lowest;
+      later.disabled = !clip.unlocked || clip.saving || clip.moved >= highest;
+      right.disabled = clip.saving || !clip.heard.has(gap());
+      hint.textContent = clip.saving ? "Saving…"
+        : !clip.unlocked ? (clip.playing ? "The buttons unlock when the clip finishes." : "Tap Play. The buttons unlock when the clip finishes.")
+        : clip.moved <= lowest ? "That is as early as it goes."
+        : clip.moved >= highest ? "That is as late as it goes."
+        : clip.playing && !clip.heard.has(gap()) ? "Listen, then move it again or tap Sounds right."
+        : "";
+      undoButton.disabled = !state.canUndo || clip.saving || clip.playing;
+    };
+    state.clip = clip;
+
+    show(
+      progress(pos, state.items.length),
+      item.practice ? el("span", { class: "badge" }, "Practice") : null,
+      el("p", { class: "setup" }, item.setup),
+      script(item.lines, item.opens),
+      playButton,
+      el("p", { class: "question", id: "question" }, state.survey.question),
+      el("div", { class: "answers adjust", role: "group", "aria-labelledby": "question" }, earlier, later, right),
+      hint,
+      el("div", { class: "spacer" }),
+      el("div", { class: "under" }, undoButton),
+    );
+    clip.paint();
+    playButton.focus({ preventScroll: true });
+  }
+
+  // ---------- "pick the best" exchanges ----------
+  //
+  // One exchange in several versions, numbered in the order the answer service gave them. Nothing here knows
+  // which version is which. The answers unlock when every version has been heard to the end.
+
+  const recordings = new Map(); // address -> the audio element for it
+
+  function recording(file) {
+    const url = new URL(file, document.baseURI).href;
+    let audio = recordings.get(url);
+    if (!audio) {
+      audio = new Audio();
+      audio.preload = "auto";
+      audio.src = url;
+      recordings.set(url, audio);
+    }
+    return audio;
+  }
+
+  function showPick(pos, afterUndo) {
+    const item = state.items[pos];
+    stopAudio();
+    const audios = item.files.map(recording);
+    const upcoming = state.items[pos + 1];
+    if (upcoming) for (const file of upcoming.files) recording(file).load();
+
+    const clip = {
+      pos, item, audios, counts: audios.map(() => 0), heard: audios.map(() => Boolean(afterUndo)), now: -1,
+      plays: 0, saving: false, shownAt: performance.now(), endedAt: afterUndo ? performance.now() : null,
+    };
+    const all = () => clip.heard.every(Boolean);
+
+    clip.halt = () => {
+      if (clip.now >= 0) audios[clip.now].pause();
+      clip.now = -1;
+    };
+    clip.stop = () => {
+      clip.halt();
+      for (const audio of audios) {
+        audio.onended = null;
+        audio.onerror = null;
+      }
+    };
+    // The space bar plays the first version not yet heard.
+    clip.play = () => {
+      const unheard = clip.heard.indexOf(false);
+      if (unheard >= 0) playOne(unheard);
+    };
+
+    async function playOne(i) {
+      if (clip.saving || clip.now === i) return;
+      say("");
+      clip.halt();
+      clip.now = i;
+      clip.paint();
+      const audio = audios[i];
+      try {
+        if (audio.error) audio.load();
+        try { audio.currentTime = 0; } catch { /* not loaded yet: it starts from the beginning anyway */ }
+        await audio.play();
+        clip.counts[i] += 1;
+        clip.plays += 1;
+      } catch {
+        // Stopped because another version was started: nothing went wrong.
+        if (state.clip !== clip || clip.now !== i) return;
+        clip.now = -1;
+        clip.paint();
+        say("That one didn't play. Tap it again.", true);
+      }
+    }
+
+    audios.forEach((audio, i) => {
+      audio.onended = () => {
+        if (state.clip !== clip) return;
+        if (clip.now === i) clip.now = -1;
+        clip.heard[i] = true;
+        if (all() && clip.endedAt == null) clip.endedAt = performance.now();
+        clip.paint();
+      };
+      audio.onerror = () => {
+        if (state.clip !== clip || clip.now !== i) return;
+        clip.now = -1;
+        clip.paint();
+        say("That one didn't load. Tap it again.", true);
+      };
+    });
+
+    const hint = el("p", { class: "hint", id: "hint" });
+    const players = audios.map((_, i) => {
+      const label = el("span", {});
+      const button = el("button", { class: "play", type: "button", onclick: () => playOne(i) });
+      button.innerHTML = PLAY_ICON;
+      button.append(label);
+      return { button, label };
+    });
+    // An answer whose key is a number goes under that version's Play button. Any other ("no difference") goes below.
+    const answerButtons = state.survey.answers.map((a, i) =>
+      el("button", {
+        type: "button", "data-key": a.key, "aria-describedby": "hint",
+        onclick: () => submit(clip, a.key, answerButtons[i], { plays: clip.counts }),
+      }, el("span", {}, a.label), i < 9 ? el("kbd", { "aria-hidden": "true" }, String(i + 1)) : null));
+    const under = (i) => answerButtons.filter((b) => b.dataset.key === String(i + 1));
+    const below = answerButtons.filter((b) => !/^\d+$/.test(b.dataset.key) || Number(b.dataset.key) > audios.length);
+    const undoButton = el("button", { class: "link", type: "button", onclick: () => undo() }, "Undo my last answer");
+    clip.ui = { answerButtons };
+
+    clip.paint = () => {
+      players.forEach(({ button, label }, i) => {
+        const playing = clip.now === i;
+        button.disabled = clip.saving;
+        button.setAttribute("aria-disabled", String(playing || clip.saving));
+        button.classList.toggle("playing", playing);
+        button.classList.toggle("again", !playing && clip.heard[i]);
+        label.textContent = playing ? `Playing ${i + 1}…` : clip.heard[i] ? `Play ${i + 1} again` : `Play ${i + 1}`;
+      });
+      for (const b of answerButtons) b.disabled = !all() || clip.saving;
+      const left = clip.heard.filter((h) => !h).length;
+      hint.textContent = clip.saving ? "Saving…"
+        : left === 0 ? ""
+        : left === audios.length ? "Play all of them. The answers unlock when you have heard each one to the end."
+        : `${left} still to hear. The answers unlock when you have heard each one to the end.`;
+      undoButton.disabled = !state.canUndo || clip.saving || clip.now >= 0;
+    };
+    state.clip = clip;
+
+    show(
+      progress(pos, state.items.length),
+      item.practice ? el("span", { class: "badge" }, "Practice") : null,
+      el("p", { class: "setup" }, item.setup),
+      script(item.lines, item.opens),
+      el("p", { class: "question", id: "question" }, state.survey.question),
+      el("div", { class: "versions", role: "group", "aria-labelledby": "question" },
+        players.map(({ button }, i) => el("div", { class: "version" }, button, el("div", { class: "answers" }, under(i))))),
+      below.length ? el("div", { class: "answers" }, below) : null,
+      hint,
+      el("div", { class: "spacer" }),
+      el("div", { class: "under" }, undoButton),
+    );
+    clip.paint();
+    players[0].button.focus({ preventScroll: true });
+  }
+
   async function undo() {
     const clip = state.clip;
-    if (!state.canUndo || (clip && (clip.saving || clip.playing))) return;
+    if (!state.canUndo || (clip && (clip.saving || clip.playing || clip.now >= 0))) return;
     if (clip) { clip.saving = true; paint(); }
     try {
       const result = await call("/api/undo", { survey: state.surveyId, name: state.name });
@@ -434,7 +778,7 @@
     show(
       progress(total, total),
       el("h1", {}, `Thank you, ${state.name}`),
-      el("p", {}, `All ${total} clips answered. Your answers are saved, and you can close this page.`),
+      el("p", {}, `All ${total} ${noun()} answered. Your answers are saved, and you can close this page.`),
       state.canUndo ? el("div", { class: "under" }, undoButton) : null,
     );
   }
@@ -458,11 +802,17 @@
       play();
       return;
     }
+    // On a "set it yourself" clip the arrow keys move the line too.
+    if (clip.ui.earlier && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      event.preventDefault();
+      (event.key === "ArrowLeft" ? clip.ui.earlier : clip.ui.later).click();
+      return;
+    }
     if (/^[1-9]$/.test(event.key)) {
       const button = clip.ui.answerButtons[Number(event.key) - 1];
       if (button && !button.disabled) {
         event.preventDefault();
-        answer(button.dataset.key);
+        button.click();
       }
     }
   });
