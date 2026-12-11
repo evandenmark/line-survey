@@ -17,6 +17,14 @@
 //   POST /api/label/enter        {set, name}      -> the items and the labels already given
 //   POST /api/label/save         {set, name, item, answers, note}
 //
+// A survey can be one part of a longer one. Each part is a survey file of its own, joined by three fields:
+//   then        the part that follows this one
+//   after       the part that must be finished before this one opens
+//   slots_from  the part whose numbered slot a listener keeps here, so one person hears one plan throughout
+// `reserved` keeps a slot for named people ({"1": ["sam"]}), and `listed: false` keeps a survey out of the list.
+// An answer can ask one more thing when it is tapped (`more`: a question and its own answers); what is tapped
+// there is stored in the answer's detail.
+//
 // A listener never learns which version of a line a clip is: that stays here and in the database.
 
 import { SURVEYS, LABEL_SETS } from "./surveys.js";
@@ -69,7 +77,8 @@ async function route(request, env) {
   if (request.method === "GET" && path === "/") return ok({ service: "line-survey" });
 
   if (request.method === "GET" && path === "/api/surveys") {
-    const open = Object.values(SURVEYS).filter((s) => s.open).map((s) => ({ id: s.id, title: s.title }));
+    // A later part of a longer survey is reached through its first part; an unlisted survey only by its own link.
+    const open = Object.values(SURVEYS).filter((s) => s.open && s.listed !== false && !s.after).map((s) => ({ id: s.id, title: s.title }));
     return ok({ surveys: open });
   }
 
@@ -146,8 +155,11 @@ function describe(survey) {
     steps: survey.steps || null,
     noun: survey.noun || null,
     judge: survey.judge || null,
+    section: survey.section || null,
+    first: !survey.after,
+    then: survey.then && openSurvey(survey.then) ? survey.then : null,
     ...(modeOf(survey) === "adjust" ? { adjust: survey.adjust } : {}),
-    total: survey.assignments["1"].length,
+    total: Math.max(...Object.values(survey.assignments).map((order) => order.length)),
   };
 }
 
@@ -188,6 +200,24 @@ async function findListener(env, survey, name) {
 // A new name takes the lowest free slot. Two people arriving at once can pick the same slot;
 // the database refuses the second, and we pick again.
 async function claimSlot(env, survey, name) {
+  // A later part of a longer survey: the listener keeps the slot they hold in the part that gives the slots.
+  if (survey.slots_from && SURVEYS[survey.slots_from]) {
+    const existing = await findListener(env, survey, name);
+    if (existing) return existing;
+    const first = await claimSlot(env, SURVEYS[survey.slots_from], name);
+    if (!first) return null;
+    try {
+      await env.DB.prepare("INSERT INTO listeners (survey, name_key, name, slot, created_at) VALUES (?1, ?2, ?3, ?4, ?5)")
+        .bind(survey.id, name.key, first.name, first.slot, new Date().toISOString())
+        .run();
+    } catch (err) {
+      if (!/UNIQUE|constraint/i.test(String(err && err.message))) throw err;
+    }
+    return findListener(env, survey, name);
+  }
+  // A reserved slot goes only to the people it names, and they get no other.
+  const reserved = Object.entries(survey.reserved || {});
+  const mine = reserved.find(([, names]) => names.includes(name.key));
   for (let attempt = 0; attempt < 4; attempt++) {
     const existing = await findListener(env, survey, name);
     if (existing) return existing;
@@ -195,7 +225,8 @@ async function claimSlot(env, survey, name) {
     const used = new Set(taken.results.map((r) => r.slot));
     let slot = 0;
     for (let s = 1; s <= survey.slots; s++) {
-      if (!used.has(s)) {
+      const kept = reserved.some(([number]) => Number(number) === s);
+      if (mine ? Number(mine[0]) === s && !used.has(s) : !kept && !used.has(s)) {
         slot = s;
         break;
       }
@@ -223,7 +254,20 @@ async function countedAnswers(env, survey, name) {
   return rows.results.map((r) => r.pos);
 }
 
+// Has this listener answered every clip of this part? Someone who never entered it has not.
+async function finished(env, survey, name) {
+  const listener = await findListener(env, survey, name);
+  if (!listener) return false;
+  const answered = await countedAnswers(env, survey, name);
+  return answered.length >= survey.assignments[String(listener.slot)].length;
+}
+
 async function enter(env, survey, name) {
+  // The parts of a longer survey are done in order.
+  const before = survey.after ? openSurvey(survey.after) : null;
+  if (before && !(await finished(env, before, name))) {
+    return fail(409, "not_yet", "The part before this one isn't finished yet.", { go: before.id });
+  }
   const listener = await claimSlot(env, survey, name);
   if (!listener) {
     return fail(
@@ -237,7 +281,9 @@ async function enter(env, survey, name) {
     const clip = survey.clips[id];
     const common = { pos, clip: id, setup: clip.setup, lines: clip.lines, opens: Boolean(clip.opens), practice: clip.kind === "practice" };
     // The page moves the last line itself, so it is told where to start. Nothing on the screen shows it.
-    if (modeOf(survey) === "adjust") return { ...common, parts: clip.parts, start: clip.start };
+    // `a_tail`: line A's recording runs this long after its last sound (a breath, a weak last consonant).
+    // `b_head`: line B's first sound is this long after its recording starts. The gap is counted between the two sounds.
+    if (modeOf(survey) === "adjust") return { ...common, parts: clip.parts, start: clip.start, a_tail: clip.a_tail || 0, b_head: clip.b_head || 0 };
     // The versions in the order this listener gets them. Which is which stays here.
     if (modeOf(survey) === "pick") return { ...common, files: clip.files };
     return { ...common, file: clip.file };
@@ -265,8 +311,16 @@ async function answer(env, survey, name, body) {
   const clip = survey.clips[order[pos]];
   const mode = modeOf(survey);
   const given = mode === "adjust" ? gapAnswer(survey, clip, body.answer) : body.answer;
-  if (mode === "adjust" ? given === null : !survey.answers.some((a) => a.key === given)) {
+  const button = mode === "adjust" ? null : survey.answers.find((a) => a.key === given);
+  if (mode === "adjust" ? given === null : !button) {
     return fail(400, "bad_request", "That isn't one of the answers.");
+  }
+  // An answer that asks one more thing is saved only with what was tapped there, and with nothing else.
+  let detail = detailText(body.detail);
+  if (button && button.more) {
+    const more = body.detail && typeof body.detail === "object" ? body.detail.more : null;
+    if (!button.more.answers.some((a) => a.key === more)) return fail(400, "bad_request", "Choose one of the buttons that follow that answer.");
+    detail = JSON.stringify({ more });
   }
 
   const undoneBefore = await env.DB.prepare(
@@ -301,7 +355,7 @@ async function answer(env, survey, name, body) {
         smallInt(body.ms_after_end, 86_400_000),
         typeof body.client_at === "string" ? body.client_at.slice(0, 40) : null,
         new Date().toISOString(),
-        detailText(body.detail),
+        detail,
       )
       .run();
   } catch (err) {

@@ -25,7 +25,7 @@ const done = (what) => console.log(`  ok ${++step}. ${what}`);
 let r = await call("/api/labelsets");
 assert.deepEqual(r.data.sets.map((s) => s.id).sort(), ["labels-test-conflicts", "labels-test-mood", "labels-test-type"]);
 r = await call("/api/surveys");
-assert.deepEqual(r.data.surveys.map((s) => s.id).sort(), ["test1", "test2", "test3", "test4"]);
+assert.deepEqual(r.data.surveys.map((s) => s.id).sort(), ["test1", "test2", "test3", "test4", "test5"]);
 done("the three test label sets are listed, apart from the listening surveys");
 
 r = await call("/api/labelset?s=nope");

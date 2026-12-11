@@ -29,7 +29,15 @@ for (const r of rows) {
   const order = (survey.clips[r.clip] || {}).order;
   if (mode === "pick") r.picked = order && /^\d+$/.test(r.answer) ? order[Number(r.answer) - 1] || "" : r.answer;
 }
-const columns = ["id", "name", "slot", "pos", "clip", "line", "version", "kind", "answer", ...(mode === "pick" ? ["picked"] : []), "plays",
+// An answer that asks one more thing: `more` is what was tapped there.
+const asksMore = new Map(survey.answers.filter((a) => a.more).map((a) => [a.key, new Set(a.more.answers.map((m) => m.key))]));
+for (const r of rows) {
+  if (!asksMore.size) break;
+  let more = "";
+  try { more = (JSON.parse(r.detail || "{}") || {}).more || ""; } catch { /* left empty, and the check below reports it */ }
+  r.more = more;
+}
+const columns = ["id", "name", "slot", "pos", "clip", "line", "version", "kind", "answer", ...(mode === "pick" ? ["picked"] : []), ...(asksMore.size ? ["more"] : []), "plays",
   "ms_shown", "ms_after_end", "undone", "undone_at", "client_at", "server_at", "detail"];
 const cell = (v) => (v == null ? "" : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 const csv = [columns.join(","), ...rows.map((r) => columns.map((c) => cell(r[c])).join(","))].join("\n") + "\n";
@@ -72,6 +80,7 @@ for (const r of rows) {
     problems.push(`${who}: position ${r.pos} stored as ${r.line}/${r.version}/${r.kind}, plan says ${planned.line}/${planned.version}/${planned.kind}`);
   }
   if (order[r.pos] === r.clip && !answerFits(r)) problems.push(`${who}: position ${r.pos} has an answer that isn't a button: ${r.answer}`);
+  if (asksMore.has(r.answer) ? !asksMore.get(r.answer).has(r.more) : asksMore.size && r.more) problems.push(`${who}: position ${r.pos} answered ${r.answer} with "${r.more}" after it`);
   if (r.undone) continue;
   const mine = counted.get(r.name_key) || new Map();
   if (mine.has(r.pos)) problems.push(`${who}: position ${r.pos} is answered twice`);

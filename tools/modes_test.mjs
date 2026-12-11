@@ -36,7 +36,7 @@ assert.equal(r.status, 200, JSON.stringify(r.data));
 const set = r.data.items;
 assert.equal(set.length, 5);
 for (const item of set) {
-  assert.deepEqual(Object.keys(item).sort(), ["clip", "lines", "opens", "parts", "pos", "practice", "setup", "start"]);
+  assert.deepEqual(Object.keys(item).sort(), ["a_tail", "b_head", "clip", "lines", "opens", "parts", "pos", "practice", "setup", "start"]);
   assert.deepEqual(Object.keys(item.parts).sort(), ["a", "b", "context"]);
   assert.ok([-0.3, 1.2].includes(item.start));
   assert.equal(item.parts.context === null, item.opens);

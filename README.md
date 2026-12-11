@@ -3,8 +3,8 @@
 A small listening survey. A listener types a first name, hears short audio clips one at a time, and taps one
 answer per clip. They can stop and come back; the name finds their place.
 
-At the moment it holds only test material: four test surveys with placeholder clips (two computer voices) and three
-test labelling pages with invented lines.
+The public repository holds only test material: test surveys with placeholder clips (two computer voices) and three
+test labelling pages with invented lines. Real surveys live in `surveys/private/`, which is not in the repository.
 
 ## How it fits together
 
@@ -29,14 +29,35 @@ A survey has one kind, set by `"mode"` in its file.
 | `pick` | Hears the same exchange in three versions, numbered 1 to 3, and picks the best or **No difference** | `test4` |
 
 - **`adjust`.** A clip is three recordings (`parts`: the context, line A, line B) and a starting gap (`start`). The page
-  puts them together, so nothing on screen shows the gap. Line A's recording ends on its last sound and line B's
-  starts on its first; they are FLAC, which has no padding at the ends. When line B starts before line A has ended,
+  puts them together, so nothing on screen shows the gap. The gap runs from line A's last sound to line B's first.
+  Line A's recording may run on after its last sound for `a_tail` seconds and line B's may start `b_head` seconds
+  before its first sound; without them the recordings end and start on those sounds. They are FLAC, which has no
+  padding at the ends. When line B's first sound comes before line A's recording has ended,
   line A carries on under it and fades to silence over `adjust.fade` seconds. The stored answer is the gap in
   seconds; `detail` holds every gap the listener stepped through. Keys: 1 or ← earlier, 2 or → later, 3 sounds right.
 - **`pick`.** A clip is one exchange with its recordings in one order (`files`, and `order` naming the version at
   each position, which the page is never sent). The answers unlock when every version has been heard to the end.
   The stored answer is the position picked; the export adds `picked`, the version that sat there. A line marked
   `unplayed` is shown on screen but is not in the recordings.
+
+## A survey in parts
+
+A longer survey is several survey files, one for each part, done in order. The link is the first part's.
+
+| Field | On which part | What it does |
+|---|---|---|
+| `then` | every part but the last | the part that follows; the page offers it when this one is finished |
+| `after` | every part but the first | the part that must be finished before this one opens |
+| `slots_from` | every part but the first | the part whose numbered slot a listener keeps, so one person hears one plan throughout |
+| `section` | any | the part's name, shown above its instructions and beside the count |
+| `reserved` | the first | slots kept for named people: `{"1": ["sam"]}`. They get that slot and nobody else does |
+| `listed: false` | any | keeps a survey out of the list of surveys; it is reached only by its link |
+
+- A part where a slot has no clips is skipped for that listener.
+- Coming back to the link later goes straight to the part the listener is on.
+- **One more tap.** An answer with `more` (`{question, answers}`) asks one more thing when tapped. Nothing is saved until one
+  of those is tapped; it is stored in the answer's `detail` and exported as the column `more`.
+- `test5`, `test6` and `test7` are a test survey in three parts (`node tools/make_parts_test.mjs` writes them).
 
 ## Labelling pages
 
@@ -76,7 +97,7 @@ npm install
 npm run db:local     # create the local database
 npm run api          # the answer service on http://localhost:8787
 npm run site         # the page on http://localhost:8788  (open /?s=test1 ... /?s=test4)
-npm test             # 34 checks of the service, with dummy names (the test data must be empty)
+npm test             # 44 checks of the service, with dummy names (the test data must be empty)
 npm run export test1 # write the answers to exports/ and check them against the survey's plan
 npm run reset-test   # delete the test surveys' listeners and answers
 ```

@@ -1,0 +1,251 @@
+{
+ "id": "test5",
+ "title": "Test survey 5 (three parts in a row)",
+ "intro": "A test of the survey site. The clips are two computer voices reading placeholder lines.",
+ "section": "Part 1",
+ "instructions": [
+  "Part 1 of a test in three parts. Judge the way the highlighted line was said.",
+  "One answer, Wrong: Delivery, asks one more thing when you tap it."
+ ],
+ "task": "Judge the way the highlighted line was said.",
+ "question": "The way the highlighted line was said:",
+ "answers": [
+  {
+   "key": "right",
+   "label": "About Right",
+   "help": "The line is said the way this moment calls for."
+  },
+  {
+   "key": "emotion",
+   "label": "Wrong: Emotion",
+   "help": "The feeling doesn't fit what is happening in the scene. For example, cheerful in a tense moment."
+  },
+  {
+   "key": "delivery",
+   "label": "Wrong: Delivery",
+   "help": "The feeling fits, but the way it is said is off: too flat, overdone, or the stress on the wrong word.",
+   "more": {
+    "question": "What is off?",
+    "answers": [
+     {
+      "key": "flat",
+      "label": "Too flat"
+     },
+     {
+      "key": "much",
+      "label": "Too much"
+     },
+     {
+      "key": "stress",
+      "label": "Wrong word stressed"
+     }
+    ]
+   }
+  },
+  {
+   "key": "inconsistent",
+   "label": "Wrong: Inconsistent",
+   "help": "The feeling doesn't follow from how this character sounded on their earlier line, and nothing in the script explains the change."
+  },
+  {
+   "key": "glitch",
+   "label": "Glitch",
+   "help": "A technical fault: a garbled or cut-off word, a stray noise, a robotic sound."
+  }
+ ],
+ "open": true,
+ "slots": 3,
+ "reserved": {
+  "1": [
+   "dummy keeper"
+  ]
+ },
+ "then": "test6",
+ "clips": {
+  "1853203cfb": {
+   "file": "clips/1853203cfb.mp3",
+   "line": "P1",
+   "version": "gap_0.30",
+   "kind": "practice",
+   "setup": "Practice clip. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "This is a practice clip. First line of context."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Second line of context."
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B, the practice reply."
+    }
+   ]
+  },
+  "5fde5d8ef5": {
+   "file": "clips/5fde5d8ef5.mp3",
+   "line": "L6",
+   "version": "gap_-0.30",
+   "kind": "study",
+   "setup": "Placeholder exchange 6. Written set-up: this is where the test scene begins, so there are no earlier lines to hear.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "This is line A."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B, the reply in exchange 6."
+    }
+   ],
+   "opens": true
+  },
+  "113fbb814c": {
+   "file": "clips/113fbb814c.mp3",
+   "line": "L2",
+   "version": "gap_1.20",
+   "kind": "study",
+   "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "Placeholder exchange 2. First line of context."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Second line of context."
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B, the reply in exchange 2."
+    }
+   ]
+  },
+  "1716ba8c66": {
+   "file": "clips/1716ba8c66.mp3",
+   "line": "L2",
+   "version": "gap_-0.30",
+   "kind": "study",
+   "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "Placeholder exchange 2. First line of context."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Second line of context."
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B, the reply in exchange 2."
+    }
+   ]
+  },
+  "d901aede50": {
+   "file": "clips/d901aede50.mp3",
+   "line": "L5",
+   "version": "gap_-0.30",
+   "kind": "study",
+   "setup": "Placeholder exchange 5. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "Placeholder exchange 5. First line of context."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Second line of context."
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B, the reply in exchange 5."
+    }
+   ]
+  },
+  "8d35759386": {
+   "file": "clips/8d35759386.mp3",
+   "line": "L1",
+   "version": "gap_-0.30",
+   "kind": "study",
+   "setup": "Placeholder exchange 1. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "Placeholder exchange 1. First line of context."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Second line of context."
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B, the reply in exchange 1."
+    }
+   ]
+  },
+  "85e3a5da5a": {
+   "file": "clips/85e3a5da5a.mp3",
+   "line": "L5",
+   "version": "gap_0.30",
+   "kind": "study",
+   "setup": "Placeholder exchange 5. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "Placeholder exchange 5. First line of context."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Second line of context."
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B, the reply in exchange 5."
+    }
+   ]
+  }
+ },
+ "assignments": {
+  "1": [
+   "1853203cfb",
+   "5fde5d8ef5",
+   "113fbb814c"
+  ],
+  "2": [
+   "1853203cfb",
+   "1716ba8c66",
+   "d901aede50"
+  ],
+  "3": [
+   "1853203cfb",
+   "8d35759386",
+   "85e3a5da5a"
+  ]
+ }
+}

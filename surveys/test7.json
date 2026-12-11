@@ -1,0 +1,140 @@
+{
+ "id": "test7",
+ "title": "Timing",
+ "intro": "A test of the survey site. The clips are two computer voices reading placeholder lines.",
+ "instructions": [
+  "This is the first in a series of tests on audio delivery.",
+  "In this test we are trying to understand how quickly the next voice should come in. Sometimes a line should jump right on the one before it; sometimes there needs to be a beat. It often depends on the context of the scene and the style in which the lines are said. Are we having a heated argument? A thoughtful debate? A sad conversation?",
+  "You will listen to four lines of a Whispers episode, with the script on screen: two lines of context, then an exchange of two lines. Your job is to judge whether the final line, the highlighted one, came in too early, about right, or too late after the line before it. Does it need to be snappier, or should there be a moment of silence to carry the emotional tone?"
+ ],
+ "task": "Judge the highlighted line: did it come in too early, about right, or too late?",
+ "question": "The highlighted line came in:",
+ "answers": [
+  {
+   "key": "early",
+   "label": "Too early"
+  },
+  {
+   "key": "right",
+   "label": "About right"
+  },
+  {
+   "key": "late",
+   "label": "Too late"
+  }
+ ],
+ "open": true,
+ "slots": 3,
+ "section": "Part 3",
+ "after": "test6",
+ "slots_from": "test5",
+ "clips": {
+  "1853203cfb": {
+   "file": "clips/1853203cfb.mp3",
+   "line": "P1",
+   "version": "gap_0.30",
+   "kind": "practice",
+   "setup": "Practice clip. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "This is a practice clip. First line of context."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Second line of context."
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B, the practice reply."
+    }
+   ]
+  },
+  "5fde5d8ef5": {
+   "file": "clips/5fde5d8ef5.mp3",
+   "line": "L6",
+   "version": "gap_-0.30",
+   "kind": "study",
+   "setup": "Placeholder exchange 6. Written set-up: this is where the test scene begins, so there are no earlier lines to hear.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "This is line A."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B, the reply in exchange 6."
+    }
+   ],
+   "opens": true
+  },
+  "1716ba8c66": {
+   "file": "clips/1716ba8c66.mp3",
+   "line": "L2",
+   "version": "gap_-0.30",
+   "kind": "study",
+   "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "Placeholder exchange 2. First line of context."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Second line of context."
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B, the reply in exchange 2."
+    }
+   ]
+  },
+  "8d35759386": {
+   "file": "clips/8d35759386.mp3",
+   "line": "L1",
+   "version": "gap_-0.30",
+   "kind": "study",
+   "setup": "Placeholder exchange 1. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "Placeholder exchange 1. First line of context."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Second line of context."
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B, the reply in exchange 1."
+    }
+   ]
+  }
+ },
+ "assignments": {
+  "1": [
+   "1853203cfb",
+   "5fde5d8ef5"
+  ],
+  "2": [
+   "1853203cfb",
+   "1716ba8c66"
+  ],
+  "3": [
+   "1853203cfb",
+   "8d35759386"
+  ]
+ }
+}

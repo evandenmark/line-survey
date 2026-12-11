@@ -1,0 +1,199 @@
+{
+ "id": "test6",
+ "title": "Pick the best timing",
+ "intro": "A test of the survey site. The clips are two computer voices reading placeholder lines.",
+ "mode": "pick",
+ "noun": "exchanges",
+ "instructions": [
+  "Pick the best timing.",
+  "You will hear the same two lines three times. The only thing that changes is when the second line comes in. Play all three, as often as you like, and tap the number of the one that sounds best. If you cannot hear a difference, tap No difference."
+ ],
+ "steps": [
+  "Play 1, 2 and 3, each to the end. Play any of them again if you like.",
+  "Tap the one that sounds best, or No difference. The next exchange comes up."
+ ],
+ "task": "Pick the timing of the highlighted line that sounds best.",
+ "question": "Which timing of the highlighted line sounds best?",
+ "judge": "Listen for when this line comes in",
+ "answers": [
+  {
+   "key": "1",
+   "label": "1 is best"
+  },
+  {
+   "key": "2",
+   "label": "2 is best"
+  },
+  {
+   "key": "3",
+   "label": "3 is best"
+  },
+  {
+   "key": "none",
+   "label": "No difference"
+  }
+ ],
+ "open": true,
+ "slots": 3,
+ "section": "Part 2",
+ "after": "test5",
+ "slots_from": "test5",
+ "then": "test7",
+ "clips": {
+  "5c33b53e2b": {
+   "files": [
+    "clips/95c8316a7a.mp3",
+    "clips/aec63ca2f9.mp3",
+    "clips/31f9a5f7b6.mp3"
+   ],
+   "order": [
+    "wait",
+    "at0",
+    "in03"
+   ],
+   "line": "KP1",
+   "version": "wait>at0>in03",
+   "kind": "practice",
+   "setup": "Practice. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "This is a practice exchange. This line is shown but not played.",
+     "unplayed": true
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Nor is this one.",
+     "unplayed": true
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A, and it runs on a little."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B."
+    }
+   ]
+  },
+  "c4c7ae56b5": {
+   "files": [
+    "clips/358d55c3aa.mp3",
+    "clips/e505b38beb.mp3",
+    "clips/da2b58aef1.mp3"
+   ],
+   "order": [
+    "at0",
+    "wait",
+    "in03"
+   ],
+   "line": "K2",
+   "version": "at0>wait>in03",
+   "kind": "study",
+   "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "Pick the best, exchange 2. This line is shown but not played.",
+     "unplayed": true
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Nor is this one.",
+     "unplayed": true
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A of exchange 2, and it runs on a little."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B."
+    }
+   ]
+  },
+  "10949091b1": {
+   "files": [
+    "clips/27d531537b.mp3",
+    "clips/0c0fa16146.mp3",
+    "clips/6da2346dba.mp3"
+   ],
+   "order": [
+    "in03",
+    "at0",
+    "wait"
+   ],
+   "line": "K4",
+   "version": "in03>at0>wait",
+   "kind": "study",
+   "setup": "Placeholder exchange 4. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "Pick the best, exchange 4. This line is shown but not played.",
+     "unplayed": true
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Nor is this one.",
+     "unplayed": true
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A of exchange 4, and it runs on a little."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B."
+    }
+   ]
+  },
+  "a1bd0997d9": {
+   "files": [
+    "clips/e505b38beb.mp3",
+    "clips/358d55c3aa.mp3",
+    "clips/da2b58aef1.mp3"
+   ],
+   "order": [
+    "wait",
+    "at0",
+    "in03"
+   ],
+   "line": "K2",
+   "version": "wait>at0>in03",
+   "kind": "study",
+   "setup": "Placeholder exchange 2. Two test voices, nothing from a show.",
+   "lines": [
+    {
+     "speaker": "Voice one",
+     "text": "Pick the best, exchange 2. This line is shown but not played.",
+     "unplayed": true
+    },
+    {
+     "speaker": "Voice two",
+     "text": "Nor is this one.",
+     "unplayed": true
+    },
+    {
+     "speaker": "Voice one",
+     "text": "This is line A of exchange 2, and it runs on a little."
+    },
+    {
+     "speaker": "Voice two",
+     "text": "And this is line B."
+    }
+   ]
+  }
+ },
+ "assignments": {
+  "1": [],
+  "2": [
+   "5c33b53e2b",
+   "10949091b1"
+  ],
+  "3": [
+   "5c33b53e2b",
+   "a1bd0997d9"
+  ]
+ }
+}

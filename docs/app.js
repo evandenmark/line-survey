@@ -153,8 +153,27 @@
     input.focus();
   }
 
-  async function enter(name) {
-    const data = await call("/api/enter", { survey: state.surveyId, name });
+  // A longer survey is several parts, each a survey of its own, done in order. Entering one that is already
+  // finished moves on to the part after it, and entering one too early goes back to the part that comes first.
+  async function enterPart(id, name) {
+    for (let hops = 0; hops < 12; hops++) {
+      let data;
+      try {
+        data = await call("/api/enter", { survey: id, name });
+      } catch (err) {
+        if (err.code !== "not_yet" || !err.data || !err.data.go) throw err;
+        id = err.data.go;
+        continue;
+      }
+      if (data.next >= data.total && data.then) id = data.then;
+      else return data;
+    }
+    throw new Error("Something went wrong finding your place. Please try again.");
+  }
+
+  async function enter(name, part) {
+    const data = await enterPart(part || state.surveyId, name);
+    state.surveyId = data.id;
     state.survey = data;
     state.name = data.name;
     state.items = data.items;
@@ -176,9 +195,11 @@
       el("li", {}, "Stop whenever you like. Your place is kept."),
     );
     const tips = el("p", { class: "quiet small" }, `${total} short ${noun()}. Headphones are best. Go with your first reaction.`);
+    const part = state.survey.section ? el("p", { class: "section" }, state.survey.section) : null;
     if (done) {
       // Coming back: the place, and a one-line reminder of the task.
       show(
+        part,
         el("h1", {}, `Welcome back, ${state.name}`),
         el("p", {}, `${done} of ${total} answered. You'll carry on from where you stopped.`),
         state.survey.task ? el("p", { class: "task" }, state.survey.task) : null,
@@ -186,7 +207,9 @@
       );
     } else {
       show(
-        el("h1", {}, `Hello, ${state.name}`),
+        part,
+        // A later part of a longer survey opens under its own name.
+        el("h1", {}, state.survey.first === false ? state.survey.title : `Hello, ${state.name}`),
         el("div", { class: "instructions" }, (state.survey.instructions || []).map((text) => el("p", {}, text)),
           state.survey.answers.some((a) => a.help)
             ? [el("p", { class: "meanings-head" }, "What the answers mean:"),
@@ -211,7 +234,7 @@
         "aria-valuemin": "0", "aria-valuemax": String(total), "aria-valuenow": String(done),
         "aria-valuetext": `${done} of ${total} answered`,
       }, el("div", { style: `width:${total ? (100 * done) / total : 0}%` })),
-      el("span", { class: "count" }, `${Math.min(done + 1, total)} of ${total}`),
+      el("span", { class: "count" }, `${state.survey.section ? state.survey.section + " · " : ""}${Math.min(done + 1, total)} of ${total}`),
     );
   }
 
@@ -300,6 +323,35 @@
     const undoButton = el("button", { class: "link", type: "button", disabled: !state.canUndo, onclick: () => undo() },
       "Undo my last answer");
     clip.ui = { playButton, playLabel, hint, answerButtons, undoButton };
+    const question = el("p", { class: "question", id: "question" }, state.survey.question);
+    const answersBox = el("div", { class: "answers" + (answerButtons.length > 4 ? " many" : ""), role: "group", "aria-labelledby": "question" }, options);
+
+    const backBox = el("div", { class: "under" });
+    // An answer can ask one more thing. Its buttons take the place of the answers; nothing is saved until one is tapped.
+    clip.askMore = (a) => {
+      const buttons = a.more.answers.map((m, i) =>
+        el("button", { type: "button", "data-key": m.key, "aria-describedby": "hint", onclick: () => submit(clip, a.key, buttons[i], { more: m.key }) },
+          el("span", {}, m.label), el("kbd", { "aria-hidden": "true" }, String(i + 1))));
+      const back = el("button", { class: "link", type: "button", onclick: () => clip.closeMore() }, "Back to the answers");
+      clip.more = true;
+      clip.ui.answerButtons = buttons;
+      question.textContent = `${a.label}. ${a.more.question}`;
+      answersBox.className = "answers";
+      answersBox.replaceChildren(...buttons);
+      backBox.replaceChildren(back);
+      paint();
+      buttons[0].focus({ preventScroll: true });
+    };
+    clip.closeMore = () => {
+      if (!clip.more || clip.saving) return;
+      clip.more = false;
+      clip.ui.answerButtons = answerButtons;
+      question.textContent = state.survey.question;
+      answersBox.className = "answers" + (answerButtons.length > 4 ? " many" : "");
+      answersBox.replaceChildren(...options);
+      backBox.replaceChildren();
+      paint();
+    };
 
     audio.onended = () => {
       if (state.clip !== clip) return;
@@ -323,8 +375,9 @@
       el("p", { class: "setup" }, item.setup),
       script(item.lines, item.opens),
       playButton,
-      el("p", { class: "question", id: "question" }, state.survey.question),
-      el("div", { class: "answers" + (answerButtons.length > 4 ? " many" : ""), role: "group", "aria-labelledby": "question" }, options),
+      question,
+      answersBox,
+      backBox,
       hint,
       el("div", { class: "spacer" }),
       el("div", { class: "under" }, undoButton),
@@ -385,7 +438,9 @@
 
   function answer(key) {
     const clip = state.clip;
-    if (!clip || !clip.ended) return;
+    if (!clip || !clip.ended || clip.more) return;
+    const a = state.survey.answers.find((x) => x.key === key);
+    if (a && a.more) return clip.askMore(a);
     submit(clip, key, clip.ui.answerButtons.find((b) => b.dataset.key === key));
   }
 
@@ -521,16 +576,19 @@
         begin(context, at);
         at += context.duration;
       }
-      const aEnds = at + a.duration;
-      const bStarts = Math.max(at, aEnds + set);
+      // The gap runs from line A's last sound to line B's first. A's recording may carry on a little after its
+      // last sound (a_tail) and B's starts a moment before its first (b_head). Whatever of A is still running
+      // when B's first sound comes fades to silence under it.
+      const aEnds = at + a.duration - (item.a_tail || 0);
+      const bStarts = Math.max(at + (item.b_head || 0), aEnds + set);
       const under = out.createGain();
       under.connect(out.destination);
-      if (bStarts < aEnds) {
+      if (bStarts < at + a.duration) {
         under.gain.setValueAtTime(1, bStarts);
         under.gain.linearRampToValueAtTime(0, bStarts + fade);
       }
       begin(a, at, under);
-      begin(b, bStarts).onended = () => {
+      begin(b, bStarts - (item.b_head || 0)).onended = () => {
         if (state.clip !== clip || clip.run !== run) return;
         clip.playing = false;
         clip.heard.add(set);
@@ -775,10 +833,37 @@
     state.clip = null;
     const total = state.items.length;
     const undoButton = el("button", { class: "link", type: "button", onclick: () => undo() }, "Undo my last answer");
+    if (state.survey.then) {
+      // One part of a longer survey is done: the next one opens with its own instructions.
+      const go = el("button", {
+        class: "primary", type: "button",
+        onclick: async () => {
+          go.disabled = true;
+          say("Finding your place…");
+          try {
+            await enter(state.name, state.survey.then);
+          } catch (err) {
+            go.disabled = false;
+            say(err.message, true);
+          }
+        },
+      }, "Go on to the next part");
+      show(
+        progress(total, total),
+        el("h1", {}, "That part is done"),
+        el("p", {}, `All ${total} ${noun()} answered and saved. Carry on now, or stop here and come back later: your place is kept.`),
+        go,
+        state.canUndo ? el("div", { class: "under" }, undoButton) : null,
+      );
+      go.focus();
+      return;
+    }
     show(
       progress(total, total),
       el("h1", {}, `Thank you, ${state.name}`),
-      el("p", {}, `All ${total} ${noun()} answered. Your answers are saved, and you can close this page.`),
+      el("p", {}, state.survey.section
+        ? "That was the last part. Your answers are saved, and you can close this page."
+        : `All ${total} ${noun()} answered. Your answers are saved, and you can close this page.`),
       state.canUndo ? el("div", { class: "under" }, undoButton) : null,
     );
   }
@@ -791,6 +876,7 @@
     const tag = event.target && event.target.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return;
     if (event.key === "Escape") {
+      if (clip.closeMore) clip.closeMore();
       for (const open of document.querySelectorAll(".opt.open")) {
         open.classList.remove("open");
         open.querySelector(".info").setAttribute("aria-expanded", "false");
