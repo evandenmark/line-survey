@@ -211,7 +211,7 @@
         part,
         // A later part of a longer survey opens under its own name.
         el("h1", {}, state.survey.first === false ? state.survey.title : `Hello, ${state.name}`),
-        el("div", { class: "instructions" }, (state.survey.instructions || []).map((text) => el("p", {}, text)),
+        el("div", { class: "instructions" }, (state.survey.instructions || []).map((text) => el("p", {}, marked(text))),
           state.survey.answers.some((a) => a.help)
             ? [el("p", { class: "meanings-head" }, "What the answers mean:"),
                el("dl", { class: "meanings" }, state.survey.answers.filter((a) => a.help).flatMap((a) => [el("dt", {}, a.label), el("dd", {}, a.help)]))]
@@ -221,6 +221,11 @@
       );
     }
     go.focus();
+  }
+
+  // Instruction text with the words between ** and ** made to stand out (bold and underlined).
+  function marked(text) {
+    return String(text).split("**").map((piece, i) => (i % 2 ? el("strong", {}, piece) : piece));
   }
 
   // What one item is called on this survey: "clips" unless the survey says otherwise.

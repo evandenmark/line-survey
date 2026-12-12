@@ -34,7 +34,7 @@ const five = {
   intro,
   section: "Part 1",
   autoplay: true,
-  instructions: ["Part 1 of a test in three parts. Judge the way the highlighted line was said.", "One answer, Wrong: Delivery, asks one more thing when you tap it."],
+  instructions: ["Part 1 of a test in three parts. Judge the way the highlighted line was said.", "One answer, **Wrong: Delivery**, asks one more thing when you tap it."],
   task: "Judge the way the highlighted line was said.",
   question: "The way the highlighted line was said:",
   answers: [

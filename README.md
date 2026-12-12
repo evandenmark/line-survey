@@ -40,6 +40,8 @@ A survey has one kind, set by `"mode"` in its file.
   The stored answer is the position picked; the export adds `picked`, the version that sat there. A line marked
   `unplayed` is shown on screen but is not in the recordings.
 
+In a survey's `instructions`, words between `**` and `**` are shown bold and underlined.
+
 ## A survey in parts
 
 A longer survey is several survey files, one for each part, done in order. The link is the first part's.
