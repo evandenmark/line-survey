@@ -44,7 +44,7 @@ const five = {
       key: "delivery", label: "Wrong: Delivery", help: "The feeling fits, but the way it is said is off: too flat, overdone, or the stress on the wrong word.",
       more: { question: "What is off?", answers: [{ key: "flat", label: "Too flat" }, { key: "much", label: "Too much" }, { key: "stress", label: "Wrong word stressed" }] },
     },
-    { key: "inconsistent", label: "Wrong: Inconsistent", help: "The feeling doesn't follow from how this character sounded on their earlier line, and nothing in the script explains the change." },
+    { key: "inconsistent", label: "Wrong: Inconsistent", help: "The line doesn't continue from the lines before it, whether the same character's or another's: the feeling jumps, or it sounds as if it was produced separately (a different level or sound)." },
     { key: "glitch", label: "Glitch", help: "A technical fault: a garbled or cut-off word, a stray noise, a robotic sound." },
   ],
   open: true,
